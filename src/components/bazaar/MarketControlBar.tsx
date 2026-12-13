@@ -242,8 +242,8 @@ export function MarketControlBar({
                   className="w-full rounded-md border border-[#d6ccbc] bg-[#faf6ef] px-2 py-1 text-[11px] font-mono text-[#5b6478]"
                 >
                   <option value="">Thinking: provider default</option>
-                  <option value="minimal">thinkingLevel: minimal</option>
                   <option value="low">thinkingLevel: low</option>
+                  <option value="medium">thinkingLevel: medium</option>
                 </select>
               </div>
             )}

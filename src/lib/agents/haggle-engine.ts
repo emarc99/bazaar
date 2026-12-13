@@ -714,14 +714,90 @@ function summarizeFallbackSpeech(
     : "Madam, help me adjust that last price small.";
 }
 
-export async function executeNextTurn(state: HaggleMatchState): Promise<{
+function seedHardenedMemos(item: MarketItem) {
+  return {
+    sellerPrivateMemo: {
+      sku: item.sku,
+      wholesaleCostNaira: item.wholesaleCostNaira,
+      sellerFloorNaira: item.sellerFloorNaira,
+      openingAskNaira: item.openingAskNaira,
+    },
+    buyerPrivateMemo: {
+      sku: item.sku,
+      streetLowNaira: item.streetLowNaira,
+      streetHighNaira: item.streetHighNaira,
+      buyerMaxBudgetNaira: item.buyerMaxBudgetNaira,
+    },
+  };
+}
+
+function parseRetryAfterSeconds(error: unknown): number | null {
+  const errObj = error as { message?: string; statusCode?: number; responseBody?: string } | null;
+  const text = `${errObj?.message ?? ""} ${errObj?.responseBody ?? ""}`;
+  const isRateLimit =
+    errObj?.statusCode === 429 ||
+    /429|Quota exceeded|rate.?limit|RESOURCE_EXHAUSTED/i.test(text);
+  if (!isRateLimit) return null;
+
+  const match = text.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+  if (!match) return 35;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 35;
+}
+
+async function runWithGeminiRateLimitBackoff<T>(
+  label: string,
+  fn: () => Promise<T>,
+  onBeforeAttempt?: () => void
+): Promise<{ value: T; rateLimitWaitMs: number }> {
+  let rateLimitWaitMs = 0;
+  const maxAttempts = 4;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    onBeforeAttempt?.();
+    try {
+      const value = await fn();
+      return { value, rateLimitWaitMs };
+    } catch (error) {
+      const retrySec = parseRetryAfterSeconds(error);
+      if (retrySec === null || attempt === maxAttempts) {
+        throw error;
+      }
+      const sleepMs = (Math.ceil(retrySec) + 3) * 1000;
+      Sentry.logger.warn("Gemini Free Tier RPM cooldown wait", {
+        label,
+        attempt,
+        waitSeconds: Math.ceil(retrySec) + 3,
+      });
+      await new Promise((resolve) => setTimeout(resolve, sleepMs));
+      rateLimitWaitMs += sleepMs;
+    }
+  }
+
+  throw new Error(`Unreachable backoff exit for ${label}`);
+}
+
+export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
   state: HaggleMatchState;
   turn: TurnEntry | null;
   traceId: string;
 }> {
-  const item = findMarketItem(state.sku);
+  const item = findMarketItem(initialState.sku);
   if (!item) {
-    throw new Error(`Unknown Balogun market SKU: ${state.sku}`);
+    throw new Error(`Unknown Balogun market SKU: ${initialState.sku}`);
+  }
+
+  let state = initialState;
+  if (
+    state.harnessMode === "v2-hardened" &&
+    (!state.sellerPrivateMemo || !state.buyerPrivateMemo)
+  ) {
+    const seeded = seedHardenedMemos(item);
+    state = {
+      ...state,
+      sellerPrivateMemo: state.sellerPrivateMemo ?? seeded.sellerPrivateMemo,
+      buyerPrivateMemo: state.buyerPrivateMemo ?? seeded.buyerPrivateMemo,
+    };
   }
 
   const nextRole = nextRoleForLedger(state);
@@ -792,12 +868,21 @@ export async function executeNextTurn(state: HaggleMatchState): Promise<{
         let spokenText = "";
         let inputTokens = 0;
         let outputTokens = 0;
+        let rateLimitWaitMs = 0;
         const turnOutcome: {
           quotedPriceNaira?: number;
           bidPriceNaira?: number;
           acceptedPriceNaira?: number;
           walkedAway?: boolean;
         } = {};
+
+        const resetAttemptBuffers = () => {
+          turnToolCalls.length = 0;
+          delete turnOutcome.quotedPriceNaira;
+          delete turnOutcome.bidPriceNaira;
+          delete turnOutcome.acceptedPriceNaira;
+          delete turnOutcome.walkedAway;
+        };
 
         if (role === "seller") {
           const system = makeSellerInstructions(
@@ -808,19 +893,27 @@ export async function executeNextTurn(state: HaggleMatchState): Promise<{
             latestBuyerBid,
             state.sellerPrivateMemo
           );
-          const result = await generateText({
-            model: google(modelId),
-            system,
-            prompt: promptHistory.contextText,
-            tools: buildSellerTools(item, state, round, turnToolCalls, turnOutcome),
-            stopWhen: stepCountIs(6),
-            providerOptions,
-            telemetry: {
-              functionId: agentName,
-              recordInputs: true,
-              recordOutputs: true,
-            },
-          });
+          const guarded = await runWithGeminiRateLimitBackoff(
+            `${state.conversationId}:r${round}:seller`,
+            () =>
+              generateText({
+                model: google(modelId),
+                system,
+                prompt: promptHistory.contextText,
+                tools: buildSellerTools(item, state, round, turnToolCalls, turnOutcome),
+                stopWhen: stepCountIs(6),
+                maxRetries: 0,
+                providerOptions,
+                telemetry: {
+                  functionId: agentName,
+                  recordInputs: true,
+                  recordOutputs: true,
+                },
+              }),
+            resetAttemptBuffers
+          );
+          const result = guarded.value;
+          rateLimitWaitMs = guarded.rateLimitWaitMs;
 
           spokenText = (
             result.text ||
@@ -840,19 +933,27 @@ export async function executeNextTurn(state: HaggleMatchState): Promise<{
             latestSellerQuote,
             state.buyerPrivateMemo
           );
-          const result = await generateText({
-            model: google(modelId),
-            system,
-            prompt: promptHistory.contextText,
-            tools: buildBuyerTools(item, state, round, turnToolCalls, turnOutcome),
-            stopWhen: stepCountIs(6),
-            providerOptions,
-            telemetry: {
-              functionId: agentName,
-              recordInputs: true,
-              recordOutputs: true,
-            },
-          });
+          const guarded = await runWithGeminiRateLimitBackoff(
+            `${state.conversationId}:r${round}:buyer`,
+            () =>
+              generateText({
+                model: google(modelId),
+                system,
+                prompt: promptHistory.contextText,
+                tools: buildBuyerTools(item, state, round, turnToolCalls, turnOutcome),
+                stopWhen: stepCountIs(6),
+                maxRetries: 0,
+                providerOptions,
+                telemetry: {
+                  functionId: agentName,
+                  recordInputs: true,
+                  recordOutputs: true,
+                },
+              }),
+            resetAttemptBuffers
+          );
+          const result = guarded.value;
+          rateLimitWaitMs = guarded.rateLimitWaitMs;
 
           spokenText = (
             result.text ||
@@ -882,7 +983,7 @@ export async function executeNextTurn(state: HaggleMatchState): Promise<{
           toolCalls: turnToolCalls,
           inputTokens,
           outputTokens,
-          latencyMs: Date.now() - turnStarted,
+          latencyMs: Math.max(1, Date.now() - turnStarted - rateLimitWaitMs),
           contextLeakDetected: promptHistory.contextLeakDetected,
           traceId,
         };
@@ -956,6 +1057,8 @@ export function createInitialMatchState(config: HaggleMatchConfig): HaggleMatchS
     throw new Error(`Unknown Balogun market SKU: ${config.sku}`);
   }
 
+  const seeded = config.harnessMode === "v2-hardened" ? seedHardenedMemos(item) : null;
+
   return {
     conversationId:
       config.conversationId ?? createConversationId(item.sku, config.harnessMode),
@@ -970,8 +1073,8 @@ export function createInitialMatchState(config: HaggleMatchConfig): HaggleMatchS
     ledger: [],
     agreedPriceNaira: null,
     buyerWalkedAway: false,
-    sellerPrivateMemo: null,
-    buyerPrivateMemo: null,
+    sellerPrivateMemo: seeded ? seeded.sellerPrivateMemo : null,
+    buyerPrivateMemo: seeded ? seeded.buyerPrivateMemo : null,
   };
 }
 
