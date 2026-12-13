@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf6ef;
+  --paper-card: #fffdf8;
+  --ink: #14213d;
+  --muted: #5b6478;
+  --terracotta: #d95d39;
+  --indigo: #14213d;
+  --emerald: #1b7f5a;
+  --border: #e4dccf;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
