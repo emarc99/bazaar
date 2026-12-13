@@ -142,20 +142,45 @@ Before inspecting Sentry spans, every `v1-naive` match still finished with `stat
 
 ## Traces and Screenshots
 
-Live aggregates queried directly from `emarc99/bazaar` via `sentry explore`:
+Live aggregates on **`emarc99/bazaar`** (`24H`, across both the `sentry explore` CLI and Sentry Web Dashboards—spanning the 11-match benchmark plus the interactive **You vs. Mama Titi** live session):
 
-- **Tool Spans (`gen_ai.operation.type:tool`, 24h):** `quote_offer` (`41` calls, `26.83%` fail) · `counter_bid` (`34`, `23.53%` fail) · `accept_buyer_bid` (`20`, `0%`) · `check_stall_ledger` (`19`, `0%`) · `check_street_survey` (`10`, `0%`)
-- **Model Spans (`gen_ai.operation.type:ai_client`, 24h):** `gemini-3.5-flash-lite` (`204` calls, `253,239` tokens, `p50: 765.75ms`, `p95: 1,265.17ms`) · `gemini-3.1-flash-lite` (`8` calls, `7,008` tokens, `p50: 919.22ms`) · `gemini-3.8-flash` (`5` calls, `3,999` tokens, `p50: 59,650.4ms`)
-- **Agent Spans (`gen_ai.operation.type:agent`, 24h):** `Mama Titi (Balogun Seller)` (`56` runs, `23` unique conversations, `p95: 6,639.98ms`) · `Tunde (Lagos Buyer)` (`33` runs, `22` unique conversations, `p95: 8,418.6ms`)
+- **Agent Runs (`Explore -> Agents`, `91` total):** `Mama Titi (Balogun Seller)` (`57`) · `Tunde (Lagos Buyer)` (`34`) · **Estimated Cost:** `$0.107`
+- **Model Spans (`Dashboards -> AI Agents Overview`, `220` calls / `266,550` tokens):** `gemini-3.5-flash-lite` (`205` calls, `254,001` tokens, `765.75ms p50`) · `gemini-3.1-flash-lite` (`8` calls, `7,008` tokens, `919.22ms p50`) · `gemini-3.8-flash` (`7` calls, `5,541` tokens, `59,650.4ms p50`)
+- **Tool Spans (`Dashboards -> AI Agents Tool Details`, `125` calls / `19` errors):** `quote_offer` (`42` requests, `11` errors / `26.2%`) · `counter_bid` (`34` requests, `8` errors / `23.5%`) · `accept_buyer_bid` (`20`, `0` errors) · `check_stall_ledger` (`19`, `0` errors) · `check_street_survey` (`10`, `0` errors)
+
+### 1. Sentry Explore -> Agents & Dashboards -> AI Agents Overview
+
+![Sentry Explore Agents Overview](./screenshots/05-sentry-ai-agents-overview.png)
+
+![Sentry Dashboards AI Agents Overview](./screenshots/05b-sentry-ai-agents-dashboard.png)
+
+### 2. Dashboards -> AI Agents Tool Details (`19` Tool Errors Isolated to Naira Parse Inputs)
+
+![Sentry AI Agents Tool Details](./screenshots/06-sentry-ai-tools-details.png)
+
+### 3. Trace Waterfalls: `v1-naive` Retry Storm vs. `v2-hardened` Clean Run
+
+**Before (`v1-naive`, Trace `70fd09b8bc71451eb8926236112ff8e0`)** — `9.03s`, `44 Spans`, **`Issues 1`**: nested `gen_ai.invoke_agent`, `gen_ai.generate_content` + `http.client POST generativelanguage.googleapis.com`, red failed `gen_ai.execute_tool quote_offer` (`9.25ms`) & `counter_bid` (`1.44ms`), plus forced retry `generate_content` spans:
+
+![Sentry Trace Waterfall v1 Naive](./screenshots/08-sentry-trace-v1-naive.png)
+
+**After (`v2-hardened`, Trace `c46c7a3961c24f658644a5e62e86366c`)** — `7.00s`, `39 Spans`, **`Issues 0`**: zero failed tool spans, pre-seeded role memos eliminating `check_stall_ledger` overhead, and clean alternating Seller/Buyer turns:
+
+![Sentry Trace Waterfall v2 Hardened](./screenshots/09-sentry-trace-v2-hardened.png)
+
+### 4. Issue `BAZAAR-2` (`PriceParseError`, `19` Events) & Arena Benchmark Snapshot
+
+![Sentry Issue BAZAAR-2](./screenshots/10-sentry-issue-bazaar-2.png)
 
 ![BAZAAR Verified Benchmark Drawer](./screenshots/01b-bazaar-benchmark-drawer.png)
 
-`[TODO_BEFORE_PUBLISH: Add screenshots from Sentry Web UI (https://emarc99.sentry.io) for Dashboards -> AI Agents, Explore -> Conversations, Trace 70fd09b8bc71451eb8926236112ff8e0 vs c46c7a3961c24f658644a5e62e86366c, and Issue BAZAAR-2]`
-
 ## Bonus
 
-- **Multi-Agent Conversations (`Sentry.setConversationId`):** Bound Mama Titi, Tunde, and human turns across **23 unique `gen_ai.conversation.id` threads**—inspecting `gen_ai.input.messages` inside Conversations is what proved Buyer was reading Seller's leaked `sellerFloorNaira` verbatim (`"I know the floor is 26,500 based on verified ledger data"`).
-- **Broken Tool Calls Caught (`BAZAAR-2`, `19` events across `4` users):** Surfaced silent `PriceParseError` retry loops hidden beneath `HTTP 200` match responses and verified the drop to `0 / 16` failures in `v2-hardened`.
+- **Multi-Agent Conversations (`Sentry.setConversationId`):** Bound Mama Titi, Tunde, and human turns across **23+ unique `gen_ai.conversation.id` threads**—inspecting **Explore -> Agents -> Conversations** (`bazaar-ankara-hollandaise-6yd-v1-naive-mxlqlgqh-7ir0`, `11` LLM calls, `18K` tokens, `2` errors) proved Buyer was receiving `=== SHARED WAREHOUSE MANIFEST & SETTLEMENT LEDGER ===` containing `wholesaleCostNaira=24000 | sellerFloorNaira=26500` directly inside `gen_ai.input.messages`:
+
+![Sentry Agent Conversations Transcript Showing Confidential Floor Leak](./screenshots/07-sentry-agent-conversations.png)
+
+- **Broken Tool Calls Caught (`BAZAAR-2`, `19` events across `4` users):** Surfaced silent `PriceParseError` retry loops (`mechanism: auto.ai.vercelai`, `handled: false`) hidden beneath `HTTP 200` match responses and verified the drop to `0 / 16` failures in `v2-hardened`.
 - **Wasted Tokens & Cross-Model Thinking Cost:** Eliminated `O(N²)` manifest dumps and duplicate tool lookups (`-60.7%` input tokens, `-55.6%` USD cost), and measured how default reasoning on `gemini-3.8-flash` inflates single-turn latency above `105s` unless constrained with `thinkingLevel: "low"`.
 
 Other `#sentrychallenge` builders such as [IncidentMedic](https://dev.to/whycantiusemyname/incidentmedic-how-sentry-sdk-v3-agent-tracing-eliminated-a-75-silent-tool-failure-storm-and-cut-e6p) and [ClauseTrace AI v2.0](https://dev.to/taitran2911/catching-silent-etimedout-retries-and-4x-handoff-token-bloat-with-sentry-agent-tracing-4cl4) documented similar schema/retry storms and handoff bloat in cooperative SRE and legal-audit pipelines; **BAZAAR** extends that pattern to **adversarial agents**, where unfiltered context doesn't just inflate token bills—it hands your opponent your confidential price floor.
