@@ -11,6 +11,11 @@ Sentry.init({
     Sentry.vercelAIIntegration({
       recordInputs: true,
       recordOutputs: true,
+      onSpanStart(span, call) {
+        if (call.type === "generateText" && typeof call.event.functionId === "string") {
+          span.setAttribute("gen_ai.agent.name", call.event.functionId);
+        }
+      },
     }),
   ],
 });
