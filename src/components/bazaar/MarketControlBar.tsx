@@ -45,9 +45,10 @@ interface MarketControlBarProps {
 }
 
 const MODEL_LABELS: Record<SupportedGeminiModel, string> = {
-  "gemini-3.5-flash-lite": "gemini-3.5-flash-lite (~0.8s default)",
-  "gemini-3.1-flash-lite": "gemini-3.1-flash-lite (~4.8s)",
-  "gemini-3.8-flash": "gemini-3.8-flash (~28s reasoning)",
+  "gemini-3.1-flash-lite": "gemini-3.1-flash-lite (~1.1s default)",
+  "gemini-3-flash-preview": "gemini-3-flash-preview (~2.5s reasoning)",
+  "gemini-3.5-flash-lite": "gemini-3.5-flash-lite (~1.0s fast)",
+  "gemini-3.8-flash": "gemini-3.8-flash (~28s deep reasoning)",
 };
 
 export function MarketControlBar({
@@ -230,7 +231,7 @@ export function MarketControlBar({
               ))}
             </select>
 
-            {sellerModel === "gemini-3.8-flash" && (
+            {(sellerModel === "gemini-3-flash-preview" || sellerModel === "gemini-3.8-flash") && (
               <div className="mt-1.5">
                 <select
                   aria-label="Seller Thinking Level"
@@ -242,6 +243,9 @@ export function MarketControlBar({
                   className="w-full rounded-md border border-[#d6ccbc] bg-[#faf6ef] px-2 py-1 text-[11px] font-mono text-[#5b6478]"
                 >
                   <option value="">Thinking: provider default</option>
+                  {sellerModel === "gemini-3-flash-preview" && (
+                    <option value="minimal">thinkingLevel: minimal</option>
+                  )}
                   <option value="low">thinkingLevel: low</option>
                   <option value="medium">thinkingLevel: medium</option>
                 </select>

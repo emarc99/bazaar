@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 const MatchRequestSchema = z.object({
   sku: z.string(),
   harnessMode: z.enum(["v1-naive", "v2-hardened"]).default("v2-hardened"),
-  sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.5-flash-lite"),
-  buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.5-flash-lite"),
+  sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
+  buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
   sellerThinkingLevel: z.enum(["minimal", "low", "medium", "high"]).optional(),
   buyerThinkingLevel: z.enum(["minimal", "low", "medium", "high"]).optional(),
   maxRounds: z.number().int().min(1).max(6).default(4),

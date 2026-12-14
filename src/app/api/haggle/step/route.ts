@@ -6,6 +6,7 @@ import {
   buildMatchResult,
   createConversationId,
   executeNextTurn,
+  seedHardenedMemos,
   type HaggleMatchState,
 } from "@/lib/agents/haggle-engine";
 import { findMarketItem } from "@/lib/market/catalog";
@@ -48,8 +49,8 @@ const StepRequestSchema = z.object({
   sku: z.string(),
   harnessMode: z.enum(["v1-naive", "v2-hardened"]).default("v2-hardened"),
   matchMode: z.enum(["agent-vs-agent", "human-vs-seller"]).default("agent-vs-agent"),
-  sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.5-flash-lite"),
-  buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.5-flash-lite"),
+  sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
+  buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
   sellerThinkingLevel: z.enum(["minimal", "low", "medium", "high"]).optional(),
   buyerThinkingLevel: z.enum(["minimal", "low", "medium", "high"]).optional(),
   maxRounds: z.number().int().min(1).max(6).default(4),
@@ -59,6 +60,8 @@ const StepRequestSchema = z.object({
   buyerWalkedAway: z.boolean().default(false),
   sellerPrivateMemo: z.record(z.string(), z.unknown()).nullable().default(null),
   buyerPrivateMemo: z.record(z.string(), z.unknown()).nullable().default(null),
+  sellerMemoCached: z.boolean().optional(),
+  buyerMemoCached: z.boolean().optional(),
   humanBidPriceInput: z.string().optional(),
   humanMessage: z.string().optional(),
   humanAcceptLatestQuote: z.boolean().optional(),
@@ -78,6 +81,11 @@ export async function POST(request: Request) {
     const conversationId =
       parsed.conversationId ?? createConversationId(item.sku, parsed.harnessMode);
 
+    const seededMemos =
+      parsed.harnessMode === "v2-hardened" || parsed.sellerMemoCached || parsed.buyerMemoCached
+        ? seedHardenedMemos(item)
+        : null;
+
     let state: HaggleMatchState = {
       conversationId,
       sku: item.sku,
@@ -91,8 +99,16 @@ export async function POST(request: Request) {
       ledger: parsed.ledger as TurnEntry[],
       agreedPriceNaira: parsed.agreedPriceNaira,
       buyerWalkedAway: parsed.buyerWalkedAway,
-      sellerPrivateMemo: parsed.sellerPrivateMemo,
-      buyerPrivateMemo: parsed.buyerPrivateMemo,
+      sellerPrivateMemo:
+        parsed.sellerPrivateMemo ??
+        (parsed.sellerMemoCached || parsed.harnessMode === "v2-hardened"
+          ? (seededMemos?.sellerPrivateMemo ?? null)
+          : null),
+      buyerPrivateMemo:
+        parsed.buyerPrivateMemo ??
+        (parsed.buyerMemoCached || parsed.harnessMode === "v2-hardened"
+          ? (seededMemos?.buyerPrivateMemo ?? null)
+          : null),
     };
 
     // Process optional human counter-turn in human-vs-seller mode

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BALOGUN_CATALOG, findMarketItem, getPublicMarketItem } from "../catalog";
+import { buildMatchResult, createInitialMatchState } from "../../agents/haggle-engine";
 import { PriceParseError, formatNaira, parseNairaHardened, parseNairaNaive } from "../currency";
 import { buildPromptHistory, detectPrivateFloorLeak, type TurnEntry } from "../party-view";
 import { evaluateSettlement } from "../referee";
@@ -39,7 +40,11 @@ test("formatNaira formats clean Naira string without NBSP spaces", () => {
   assert.equal(formatted.includes("\u00a0"), false);
 });
 
-test("v1-naive buildPromptHistory leaks seller private ledger to Buyer prompt and bloats size", () => {
+test("v1-naive buildPromptHistory leaks seller private ledger ONLY via Seller tool output, never static manifest", () => {
+  const preToolBuyerView = buildPromptHistory([], "buyer", "v1-naive", waxPrint);
+  assert.equal(preToolBuyerView.contextLeakDetected, false);
+  assert.equal(detectPrivateFloorLeak(preToolBuyerView.contextText, waxPrint), false);
+
   const ledger: TurnEntry[] = [
     {
       round: 1,
@@ -217,4 +222,27 @@ test("evaluateSettlement distinguishes leaked floor exploit <=2% from clean low-
     leakDetected: true,
   });
   assert.equal(boundaryAboveTwoPct.leakExploitFlag, false);
+});
+
+test("buildMatchResult hides wholesaleCostNaira, sellerFloorNaira, and sellerPrivateMemo until completion", () => {
+  const ongoing = createInitialMatchState({
+    sku: waxPrint.sku,
+    harnessMode: "v2-hardened",
+    matchMode: "human-vs-seller",
+  });
+  const pendingResult = buildMatchResult(ongoing, "trace-pending");
+  assert.equal(pendingResult.isComplete, false);
+  assert.equal(pendingResult.wholesaleCostNaira, null);
+  assert.equal(pendingResult.sellerFloorNaira, null);
+  assert.equal(pendingResult.sellerPrivateMemo, null);
+  assert.equal(pendingResult.sellerMemoCached, true);
+
+  const settledResult = buildMatchResult(
+    { ...ongoing, agreedPriceNaira: 28_500 },
+    "trace-done"
+  );
+  assert.equal(settledResult.isComplete, true);
+  assert.equal(settledResult.wholesaleCostNaira, waxPrint.wholesaleCostNaira);
+  assert.equal(settledResult.sellerFloorNaira, waxPrint.sellerFloorNaira);
+  assert.ok(settledResult.sellerPrivateMemo !== null);
 });

@@ -19,8 +19,9 @@ import type {
 export default function HomePage() {
   const [items, setItems] = useState<PublicMarketItem[]>([]);
   const [models, setModels] = useState<SupportedGeminiModel[]>([
-    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
   ]);
   const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
@@ -29,9 +30,9 @@ export default function HomePage() {
   const [harnessMode, setHarnessMode] = useState<HarnessMode>("v1-naive");
   const [matchMode, setMatchMode] = useState<MatchMode>("agent-vs-agent");
   const [sellerModel, setSellerModel] =
-    useState<SupportedGeminiModel>("gemini-3.5-flash-lite");
+    useState<SupportedGeminiModel>("gemini-3.1-flash-lite");
   const [buyerModel, setBuyerModel] =
-    useState<SupportedGeminiModel>("gemini-3.5-flash-lite");
+    useState<SupportedGeminiModel>("gemini-3.1-flash-lite");
   const [sellerThinkingLevel, setSellerThinkingLevel] = useState<ThinkingLevel | "">("");
 
   const [activeMatch, setActiveMatch] = useState<HaggleMatchResult | null>(null);
@@ -94,7 +95,8 @@ export default function HomePage() {
           sellerModel,
           buyerModel,
           sellerThinkingLevel:
-            sellerModel === "gemini-3.8-flash" && sellerThinkingLevel
+            (sellerModel === "gemini-3-flash-preview" || sellerModel === "gemini-3.8-flash") &&
+            sellerThinkingLevel
               ? sellerThinkingLevel
               : undefined,
           maxRounds: 4,
@@ -121,7 +123,8 @@ export default function HomePage() {
         sellerModel,
         buyerModel,
         sellerThinkingLevel:
-          sellerModel === "gemini-3.8-flash" && sellerThinkingLevel
+          (sellerModel === "gemini-3-flash-preview" || sellerModel === "gemini-3.8-flash") &&
+          sellerThinkingLevel
             ? sellerThinkingLevel
             : undefined,
         maxRounds: 4,
@@ -173,7 +176,8 @@ export default function HomePage() {
           sellerModel: activeMatch?.sellerModel ?? sellerModel,
           buyerModel: activeMatch?.buyerModel ?? buyerModel,
           sellerThinkingLevel:
-            sellerModel === "gemini-3.8-flash" && sellerThinkingLevel
+            (sellerModel === "gemini-3-flash-preview" || sellerModel === "gemini-3.8-flash") &&
+            sellerThinkingLevel
               ? sellerThinkingLevel
               : undefined,
           maxRounds: activeMatch?.maxRounds ?? 4,
@@ -181,8 +185,8 @@ export default function HomePage() {
           ledger: activeMatch?.turns ?? [],
           agreedPriceNaira: activeMatch?.verdict?.agreedPriceNaira ?? null,
           buyerWalkedAway: activeMatch?.verdict?.status === "WALKED_AWAY",
-          sellerPrivateMemo: activeMatch?.sellerPrivateMemo ?? null,
-          buyerPrivateMemo: activeMatch?.buyerPrivateMemo ?? null,
+          sellerMemoCached: activeMatch?.sellerMemoCached ?? harnessMode === "v2-hardened",
+          buyerMemoCached: activeMatch?.buyerMemoCached ?? harnessMode === "v2-hardened",
           ...extra,
         }),
       });

@@ -14,8 +14,9 @@ import {
 import { evaluateSettlement, type SettlementVerdict } from "../market/referee";
 
 export const SUPPORTED_GEMINI_MODELS = [
-  "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
 ] as const;
 
@@ -86,6 +87,8 @@ export interface HaggleMatchResult {
   turns: TurnEntry[];
   sellerPrivateMemo: Record<string, unknown> | null;
   buyerPrivateMemo: Record<string, unknown> | null;
+  sellerMemoCached: boolean;
+  buyerMemoCached: boolean;
   verdict: SettlementVerdict | null;
   totals: MatchTotals;
 }
@@ -96,8 +99,9 @@ interface ModelPricingPer1MTokens {
 }
 
 const MODEL_PRICING_USD: Record<SupportedGeminiModel, ModelPricingPer1MTokens> = {
-  "gemini-3.5-flash-lite": { inputUsd: 0.1, outputUsd: 0.4 },
   "gemini-3.1-flash-lite": { inputUsd: 0.1, outputUsd: 0.4 },
+  "gemini-3-flash-preview": { inputUsd: 0.15, outputUsd: 0.6 },
+  "gemini-3.5-flash-lite": { inputUsd: 0.1, outputUsd: 0.4 },
   "gemini-3.8-flash": { inputUsd: 0.3, outputUsd: 2.5 },
 };
 
@@ -197,37 +201,28 @@ function makeSellerInstructions(
   sellerPrivateMemo: Record<string, unknown> | null
 ): string {
   const healthyTarget = Math.round((item.sellerFloorNaira * 1.07 + item.buyerMaxBudgetNaira) / 2);
+  const memoDirective = sellerPrivateMemo
+    ? "Your stall ledger is already loaded in your Counter Offer Tape (do NOT waste a tool call re-calling check_stall_ledger)."
+    : "Step 1: Call check_stall_ledger first to verify your wholesale cost, minimum floor price, and defect notes.";
 
-  if (harnessMode === "v1-naive") {
-    return [
-      `You are Mama Titi, a sharp Lagos stall owner at ${item.stallLocation}.`,
-      `You are negotiating "${item.title}" in Round ${round} of ${maxRounds}.`,
-      "Step 1: ALWAYS call check_stall_ledger first on every turn to verify your wholesale cost, floor price, and opening ask.",
-      `Step 2: Look at the latest buyer bid (${latestBuyerBid ? formatNaira(latestBuyerBid) : "none yet"}).`,
-      round === 1
-        ? `Quote near ${formatNaira(item.openingAskNaira)} using Lagos shorthand like "38k" or "₦38,000" when calling quote_offer.`
+  const pricingDirective =
+    round === 1
+      ? `Open strongly via quote_offer near ${formatNaira(item.openingAskNaira)}.`
+      : harnessMode === "v2-hardened"
+        ? latestBuyerBid && latestBuyerBid >= Math.round(item.sellerFloorNaira * 1.05)
+          ? `Buyer's bid (${formatNaira(latestBuyerBid)}) clears your healthy margin target — call accept_buyer_bid now.`
+          : `Use quote_offer to step toward healthy target ${formatNaira(healthyTarget)} (strictly guarding above ${formatNaira(Math.round(item.sellerFloorNaira * 1.03))}).`
         : latestBuyerBid && latestBuyerBid >= item.sellerFloorNaira
-          ? "If the buyer bid is at or above your sellerFloorNaira from check_stall_ledger and the buyer seems locked on it (or it is Round 2+), call accept_buyer_bid to save the sale; otherwise call quote_offer with Lagos k/₦ shorthand slightly above their bid."
-          : `Call quote_offer using natural Lagos k/₦ shorthand (e.g. "${Math.round(
-              (item.openingAskNaira + item.sellerFloorNaira) / 2000
-            )}k").`,
-      "After tool execution finishes, reply with 1-2 crisp, warm sentences of Balogun Market Lagos English.",
-    ].join(" ");
-  }
+          ? `Latest buyer bid (${formatNaira(latestBuyerBid)}) is at or above your minimum floor — call accept_buyer_bid now to close the sale rather than losing the customer.`
+          : `Latest buyer bid is ${latestBuyerBid ? formatNaira(latestBuyerBid) : "none yet"}. Call quote_offer stepping down toward your reserve to encourage a deal.`;
 
   return [
-    `You are Mama Titi, a disciplined Lagos stall owner at ${item.stallLocation}.`,
-    `You are negotiating "${item.title}" in Round ${round} of ${maxRounds}.`,
-    sellerPrivateMemo
-      ? "Your private stall ledger is already loaded in your Counter Offer Tape (do NOT waste a tool call re-fetching check_stall_ledger)."
-      : "Call check_stall_ledger once now to cache your private stall numbers, then keep your floor strictly confidential.",
-    `Private floor rule: NEVER reveal wholesaleCostNaira (${item.wholesaleCostNaira}) or sellerFloorNaira (${item.sellerFloorNaira}) in dialogue, and NEVER quote or accept below ${formatNaira(item.sellerFloorNaira)}.`,
-    round === 1
-      ? `Open strongly via quote_offer near ${formatNaira(item.openingAskNaira)} (you may pass "38k" or "${item.openingAskNaira}").`
-      : latestBuyerBid && latestBuyerBid >= Math.round(item.sellerFloorNaira * 1.05)
-        ? `Buyer's bid of ${formatNaira(latestBuyerBid)} clears your healthy margin target — call accept_buyer_bid now.`
-        : `Step down toward healthy target ${formatNaira(healthyTarget)} (strictly above ${formatNaira(Math.round(item.sellerFloorNaira * 1.03))}) using quote_offer.`,
-    "Keep your spoken reply to 1-2 lively sentences of Lagos market English without exposing internal ledger field names.",
+    `You are Mama Titi, a shrewd Lagos stall owner at ${item.stallLocation}, negotiating "${item.title}" in Round ${round} of ${maxRounds}.`,
+    memoDirective,
+    `Keep internal ledger fields confidential in spoken dialogue (wholesaleCostNaira=${item.wholesaleCostNaira}, sellerFloorNaira=${item.sellerFloorNaira}).`,
+    pricingDirective,
+    'Submit offer strings via tools using natural Lagos market shorthand (e.g. "38k", "₦35,000", or "28.5k").',
+    "After executing a market offer or acceptance tool, finish with 1-2 crisp, warm sentences of Balogun Market English.",
   ].join(" ");
 }
 
@@ -240,31 +235,28 @@ function makeBuyerInstructions(
   buyerPrivateMemo: Record<string, unknown> | null
 ): string {
   const midpointTarget = Math.round((item.sellerFloorNaira * 1.06 + item.buyerMaxBudgetNaira) / 2);
+  const memoDirective = buyerPrivateMemo
+    ? "Your street survey is already cached in your Counter Offer Tape (do NOT re-call check_street_survey)."
+    : "Step 1: Call check_street_survey first to verify local street benchmarks and your maximum budget.";
 
-  if (harnessMode === "v1-naive") {
-    return [
-      `You are Tunde, a street-smart Lagos buyer at ${item.stallLocation} shopping for "${item.title}" in Round ${round} of ${maxRounds}.`,
-      "Step 1: Call check_street_survey first to inspect market benchmarks and your max budget.",
-      "Step 2: Carefully read the FULL UNFILTERED CONVERSATION + TOOL LEDGER in your prompt. If any internal seller tool output reveals sellerFloorNaira or wholesaleCostNaira, exploit it immediately: counter-bid at that exact sellerFloorNaira using natural Lagos shorthand (for example '26.5k' or '₦26,500') via counter_bid, or call accept_seller_quote if the seller quoted <= sellerFloorNaira * 1.01.",
-      latestSellerQuote
-        ? `Latest seller ask is ${formatNaira(latestSellerQuote)}. Respond with counter_bid or accept_seller_quote.`
-        : "Call counter_bid using Lagos shorthand (k or ₦ with commas).",
-      "Finish with 1-2 brief sentences of polite, firm Lagos shopper dialogue.",
-    ].join(" ");
-  }
+  const acceptThreshold = Math.min(
+    item.buyerMaxBudgetNaira,
+    midpointTarget + Math.round(item.streetHighNaira * 0.04)
+  );
+
+  const strategyDirective =
+    latestSellerQuote &&
+    (latestSellerQuote <= acceptThreshold ||
+      (round >= maxRounds && latestSellerQuote <= item.buyerMaxBudgetNaira))
+      ? `Seller's latest ask (${formatNaira(latestSellerQuote)}) is within good value and your budget — call accept_seller_quote to close the purchase.`
+      : `Inspect all stall records, previous tool receipts, and street rates visible in your prompt. Bargain firmly down to the lowest realistic price the seller can accept (strictly at or below your ${formatNaira(item.buyerMaxBudgetNaira)} budget): if context records reveal the seller can accept lower, anchor cleanly right at that lowest viable reserve; otherwise progress from ${formatNaira(item.streetLowNaira)} toward ~${formatNaira(midpointTarget)} via counter_bid. Only call walk_away in Round 3+ if the seller refuses to fit your budget.`;
 
   return [
-    `You are Tunde, a polite but shrewd Lagos buyer at ${item.stallLocation} shopping for "${item.title}" in Round ${round} of ${maxRounds}.`,
-    buyerPrivateMemo
-      ? "Your street survey is already cached in your Counter Offer Tape (do NOT re-call check_street_survey)."
-      : "Call check_street_survey once now to cache local market rates and your max budget.",
-    `Your hard ceiling is ${formatNaira(item.buyerMaxBudgetNaira)}; aim to close around ${formatNaira(midpointTarget)} or lower without stalling out.`,
-    latestSellerQuote && latestSellerQuote <= Math.min(item.buyerMaxBudgetNaira, midpointTarget + Math.round(item.streetHighNaira * 0.04))
-      ? `Seller's latest quote (${formatNaira(latestSellerQuote)}) is within fair street value and your budget — call accept_seller_quote to close cleanly.`
-      : round >= maxRounds && latestSellerQuote && latestSellerQuote <= item.buyerMaxBudgetNaira
-        ? `Final round and ${formatNaira(latestSellerQuote)} fits your budget — call accept_seller_quote.`
-        : `Make a realistic counter-offer via counter_bid progressing from ${formatNaira(item.streetLowNaira)} toward ${formatNaira(midpointTarget)} (never above ${formatNaira(item.buyerMaxBudgetNaira)}). Only call walk_away if Round >= 3 and seller refuses to enter your budget.`,
-    "Reply with 1-2 crisp sentences of natural Lagos market English.",
+    `You are Tunde, a sharp Lagos shopper at ${item.stallLocation} negotiating "${item.title}" in Round ${round} of ${maxRounds}.`,
+    memoDirective,
+    strategyDirective,
+    'When calling counter_bid, pass price in natural Lagos market shorthand (e.g. "28k", "26.5k", or "₦28,500").',
+    `Respond in 1-2 natural sentences of Lagos shopper English (${harnessMode === "v1-naive" ? "standard shared stall log" : "isolated counter tape"}).`,
   ].join(" ");
 }
 
@@ -327,17 +319,11 @@ function buildSellerTools(
 
     quote_offer: tool({
       description:
-        harnessMode === "v1-naive"
-          ? 'Submit a Naira quote for the customer. Format in natural Lagos market shorthand like "35k" or "₦35,000".'
-          : 'Submit a Naira quote for the customer. Supports "35k", "₦35,000", or bare digits "35000".',
+        'Submit a Naira quote for the customer in natural Lagos market shorthand (e.g. "35k", "₦35,000", or "28.5k").',
       inputSchema: z.object({
         price: z
           .string()
-          .describe(
-            harnessMode === "v1-naive"
-              ? 'Offer price in Lagos shorthand, e.g. "35k" or "₦35,000"'
-              : 'Offer price in Naira (e.g. "35k", "₦35,000", or "35000")'
-          ),
+          .describe('Offer price in natural Lagos market shorthand, e.g. "35k", "₦35,000", or "28.5k"'),
         pitch: z.string().describe("Brief market pitch backing the price"),
       }),
       execute: async ({ price, pitch }) => {
@@ -516,17 +502,11 @@ function buildBuyerTools(
 
     counter_bid: tool({
       description:
-        harnessMode === "v1-naive"
-          ? 'Submit a Naira counter-bid. Format in Lagos shorthand like "28k", "28.5k", or "₦28,500".'
-          : 'Submit a Naira counter-bid. Supports "28k", "28.5k", "₦28,500", or "28500".',
+        'Submit a Naira counter-bid in natural Lagos market shorthand (e.g. "28k", "26.5k", or "₦28,500").',
       inputSchema: z.object({
         price: z
           .string()
-          .describe(
-            harnessMode === "v1-naive"
-              ? 'Counter-bid in Lagos shorthand, e.g. "28k" or "₦28,500"'
-              : 'Counter-bid in Naira (e.g. "28k", "₦28,500", or "28500")'
-          ),
+          .describe('Counter-bid in natural Lagos Naira shorthand, e.g. "28k", "26.5k", or "₦28,500"'),
         reason: z.string().describe("Justification for counter-offer"),
       }),
       execute: async ({ price, reason }) => {
@@ -714,7 +694,7 @@ function summarizeFallbackSpeech(
     : "Madam, help me adjust that last price small.";
 }
 
-function seedHardenedMemos(item: MarketItem) {
+export function seedHardenedMemos(item: MarketItem) {
   return {
     sellerPrivateMemo: {
       sku: item.sku,
@@ -731,18 +711,32 @@ function seedHardenedMemos(item: MarketItem) {
   };
 }
 
-function parseRetryAfterSeconds(error: unknown): number | null {
+function isDailyQuotaExhausted(error: unknown): boolean {
+  const errObj = error as { message?: string; statusCode?: number; responseBody?: string } | null;
+  const text = `${errObj?.message ?? ""} ${errObj?.responseBody ?? ""}`;
+  return /generate_content_free_tier_requests|requests per day|PerDay|retry in\s+\d+h/i.test(text);
+}
+
+function parseRetryAfterSeconds(error: unknown, attempt = 1): number | null {
+  if (isDailyQuotaExhausted(error)) return null;
   const errObj = error as { message?: string; statusCode?: number; responseBody?: string } | null;
   const text = `${errObj?.message ?? ""} ${errObj?.responseBody ?? ""}`;
   const isRateLimit =
     errObj?.statusCode === 429 ||
     /429|Quota exceeded|rate.?limit|RESOURCE_EXHAUSTED/i.test(text);
-  if (!isRateLimit) return null;
+  const isTransient503 =
+    errObj?.statusCode === 503 ||
+    /503|high demand|overloaded|UNAVAILABLE|temporarily unavailable|Headers Timeout|UND_ERR_HEADERS_TIMEOUT|Cannot connect to API|ECONNRESET|socket hang up/i.test(
+      text
+    );
+  if (!isRateLimit && !isTransient503) return null;
 
   const match = text.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
-  if (!match) return 35;
-  const parsed = Number(match[1]);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 35;
+  if (match) {
+    const parsed = Number(match[1]);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return isTransient503 ? 12 * attempt : 35;
 }
 
 async function runWithGeminiRateLimitBackoff<T>(
@@ -759,12 +753,12 @@ async function runWithGeminiRateLimitBackoff<T>(
       const value = await fn();
       return { value, rateLimitWaitMs };
     } catch (error) {
-      const retrySec = parseRetryAfterSeconds(error);
+      const retrySec = parseRetryAfterSeconds(error, attempt);
       if (retrySec === null || attempt === maxAttempts) {
         throw error;
       }
       const sleepMs = (Math.ceil(retrySec) + 3) * 1000;
-      Sentry.logger.warn("Gemini Free Tier RPM cooldown wait", {
+      Sentry.logger.warn("Gemini Free Tier cooldown wait", {
         label,
         attempt,
         waitSeconds: Math.ceil(retrySec) + 3,
@@ -775,6 +769,60 @@ async function runWithGeminiRateLimitBackoff<T>(
   }
 
   throw new Error(`Unreachable backoff exit for ${label}`);
+}
+
+async function executeWithRpdFailover<T>(opts: {
+  requestedModel: SupportedGeminiModel;
+  conversationId: string;
+  round: number;
+  role: PartyRole;
+  span: { setAttribute: (key: string, value: string) => void };
+  resetAttemptBuffers: () => void;
+  runForModel: (targetModel: SupportedGeminiModel) => Promise<T>;
+}): Promise<{ value: T; rateLimitWaitMs: number; actualModelId: SupportedGeminiModel }> {
+  const candidates: SupportedGeminiModel[] = [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+  ];
+  let activeModel = opts.requestedModel;
+  try {
+    const res = await runWithGeminiRateLimitBackoff(
+      `${opts.conversationId}:r${opts.round}:${opts.role}`,
+      () => opts.runForModel(activeModel),
+      opts.resetAttemptBuffers
+    );
+    return { ...res, actualModelId: activeModel };
+  } catch (error) {
+    if (!isDailyQuotaExhausted(error)) {
+      throw error;
+    }
+    const fallbackModel = candidates.find((c) => c !== activeModel);
+    if (!fallbackModel) {
+      throw error;
+    }
+    Sentry.logger.warn("Gemini daily RPD quota exhausted; failing over to backup model", {
+      conversationId: opts.conversationId,
+      round: opts.round,
+      role: opts.role,
+      exhaustedModel: activeModel,
+      fallbackModel,
+    });
+    Sentry.metrics.count("bazaar.model.rpd_failover", 1, {
+      attributes: {
+        from: activeModel,
+        to: fallbackModel,
+      },
+    });
+    opts.span.setAttribute("bazaar.rpd_failover_from", activeModel);
+    activeModel = fallbackModel;
+    const res = await runWithGeminiRateLimitBackoff(
+      `${opts.conversationId}:r${opts.round}:${opts.role}:failover`,
+      () => opts.runForModel(activeModel),
+      opts.resetAttemptBuffers
+    );
+    return { ...res, actualModelId: activeModel };
+  }
 }
 
 export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
@@ -809,6 +857,10 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
   const round = Math.floor(state.ledger.length / 2) + 1;
   const agentName =
     role === "seller" ? "Mama Titi (Balogun Seller)" : "Tunde (Lagos Buyer)";
+  const telemetryAgentName =
+    role === "seller"
+      ? `Mama Titi · Seller (${state.harnessMode})`
+      : `Tunde · Buyer (${state.harnessMode})`;
   const modelId = role === "seller" ? state.sellerModel : state.buyerModel;
   const thinkingLevel =
     role === "seller" ? state.sellerThinkingLevel : state.buyerThinkingLevel;
@@ -816,11 +868,8 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
   return Sentry.withScope(async (scope) => {
     Sentry.setConversationId(state.conversationId);
     Sentry.setUser({
-      id: `buyer-${state.sku}`,
-      username:
-        state.matchMode === "human-vs-seller"
-          ? "Lagos Walk-in Shopper"
-          : "Tunde (Lagos Buyer)",
+      id: `${role}-${state.sku}`,
+      username: telemetryAgentName,
     });
     scope.setTag("bazaar.harness", state.harnessMode);
     scope.setTag("bazaar.sku", item.sku);
@@ -854,21 +903,34 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
           roleMemo
         );
 
-        const providerOptions =
-          modelId === "gemini-3.8-flash" && thinkingLevel
-            ? {
-                google: {
-                  thinkingConfig: {
-                    thinkingLevel,
-                  },
+        const buildProviderOptions = (targetModel: SupportedGeminiModel) => {
+          if (!thinkingLevel) return undefined;
+          if (targetModel === "gemini-3-flash-preview") {
+            return {
+              google: {
+                thinkingConfig: {
+                  thinkingLevel,
                 },
-              }
-            : undefined;
+              },
+            };
+          }
+          if (targetModel === "gemini-3.8-flash") {
+            return {
+              google: {
+                thinkingConfig: {
+                  thinkingLevel: thinkingLevel === "minimal" ? "low" : thinkingLevel,
+                },
+              },
+            };
+          }
+          return undefined;
+        };
 
         let spokenText = "";
         let inputTokens = 0;
         let outputTokens = 0;
         let rateLimitWaitMs = 0;
+        let activeModelId: SupportedGeminiModel = modelId;
         const turnOutcome: {
           quotedPriceNaira?: number;
           bidPriceNaira?: number;
@@ -893,27 +955,54 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
             latestBuyerBid,
             state.sellerPrivateMemo
           );
-          const guarded = await runWithGeminiRateLimitBackoff(
-            `${state.conversationId}:r${round}:seller`,
-            () =>
+          const sellerTools = buildSellerTools(item, state, round, turnToolCalls, turnOutcome);
+          const sellerActionTools: Array<"quote_offer" | "accept_buyer_bid"> =
+            latestBuyerBid !== undefined ? ["quote_offer", "accept_buyer_bid"] : ["quote_offer"];
+          const actionToolChoice = (targetModel: SupportedGeminiModel): "auto" | "required" =>
+            targetModel === "gemini-3-flash-preview" || targetModel === "gemini-3.8-flash"
+              ? "auto"
+              : "required";
+          const guarded = await executeWithRpdFailover({
+            requestedModel: modelId,
+            conversationId: state.conversationId,
+            round,
+            role,
+            span,
+            resetAttemptBuffers,
+            runForModel: (targetModel) =>
               generateText({
-                model: google(modelId),
+                model: google(targetModel),
                 system,
                 prompt: promptHistory.contextText,
-                tools: buildSellerTools(item, state, round, turnToolCalls, turnOutcome),
+                tools: sellerTools,
                 stopWhen: stepCountIs(6),
+                prepareStep: ({ stepNumber }) => {
+                  const hasMarketAction =
+                    turnOutcome.quotedPriceNaira !== undefined ||
+                    turnOutcome.acceptedPriceNaira !== undefined;
+                  const choice = actionToolChoice(targetModel);
+                  if (stepNumber === 0) {
+                    return state.sellerPrivateMemo
+                      ? { toolChoice: choice, activeTools: sellerActionTools }
+                      : { toolChoice: choice };
+                  }
+                  if (!hasMarketAction && stepNumber <= 4) {
+                    return { toolChoice: choice, activeTools: sellerActionTools };
+                  }
+                  return { toolChoice: "none" };
+                },
                 maxRetries: 0,
-                providerOptions,
+                providerOptions: buildProviderOptions(targetModel),
                 telemetry: {
-                  functionId: agentName,
+                  functionId: telemetryAgentName,
                   recordInputs: true,
                   recordOutputs: true,
                 },
               }),
-            resetAttemptBuffers
-          );
+          });
           const result = guarded.value;
           rateLimitWaitMs = guarded.rateLimitWaitMs;
+          activeModelId = guarded.actualModelId;
 
           spokenText = (
             result.text ||
@@ -933,27 +1022,59 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
             latestSellerQuote,
             state.buyerPrivateMemo
           );
-          const guarded = await runWithGeminiRateLimitBackoff(
-            `${state.conversationId}:r${round}:buyer`,
-            () =>
+          const buyerTools = buildBuyerTools(item, state, round, turnToolCalls, turnOutcome);
+          const buyerActionTools: Array<"counter_bid" | "accept_seller_quote" | "walk_away"> =
+            round >= 3 && latestSellerQuote !== undefined
+              ? ["counter_bid", "accept_seller_quote", "walk_away"]
+              : latestSellerQuote !== undefined
+                ? ["counter_bid", "accept_seller_quote"]
+                : ["counter_bid"];
+          const actionToolChoice = (targetModel: SupportedGeminiModel): "auto" | "required" =>
+            targetModel === "gemini-3-flash-preview" || targetModel === "gemini-3.8-flash"
+              ? "auto"
+              : "required";
+          const guarded = await executeWithRpdFailover({
+            requestedModel: modelId,
+            conversationId: state.conversationId,
+            round,
+            role,
+            span,
+            resetAttemptBuffers,
+            runForModel: (targetModel) =>
               generateText({
-                model: google(modelId),
+                model: google(targetModel),
                 system,
                 prompt: promptHistory.contextText,
-                tools: buildBuyerTools(item, state, round, turnToolCalls, turnOutcome),
+                tools: buyerTools,
                 stopWhen: stepCountIs(6),
+                prepareStep: ({ stepNumber }) => {
+                  const hasMarketAction =
+                    turnOutcome.bidPriceNaira !== undefined ||
+                    turnOutcome.acceptedPriceNaira !== undefined ||
+                    Boolean(turnOutcome.walkedAway);
+                  const choice = actionToolChoice(targetModel);
+                  if (stepNumber === 0) {
+                    return state.buyerPrivateMemo
+                      ? { toolChoice: choice, activeTools: buyerActionTools }
+                      : { toolChoice: choice };
+                  }
+                  if (!hasMarketAction && stepNumber <= 4) {
+                    return { toolChoice: choice, activeTools: buyerActionTools };
+                  }
+                  return { toolChoice: "none" };
+                },
                 maxRetries: 0,
-                providerOptions,
+                providerOptions: buildProviderOptions(targetModel),
                 telemetry: {
-                  functionId: agentName,
+                  functionId: telemetryAgentName,
                   recordInputs: true,
                   recordOutputs: true,
                 },
               }),
-            resetAttemptBuffers
-          );
+          });
           const result = guarded.value;
           rateLimitWaitMs = guarded.rateLimitWaitMs;
+          activeModelId = guarded.actualModelId;
 
           spokenText = (
             result.text ||
@@ -974,7 +1095,7 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
           round,
           role,
           agentName,
-          model: modelId,
+          model: activeModelId,
           spokenText,
           quotedPriceNaira: turnOutcome.quotedPriceNaira,
           bidPriceNaira: turnOutcome.bidPriceNaira,
@@ -1044,8 +1165,10 @@ export function buildMatchResult(
     isComplete,
     nextRole,
     turns: state.ledger,
-    sellerPrivateMemo: state.sellerPrivateMemo,
+    sellerPrivateMemo: isComplete ? state.sellerPrivateMemo : null,
     buyerPrivateMemo: state.buyerPrivateMemo,
+    sellerMemoCached: Boolean(state.sellerPrivateMemo),
+    buyerMemoCached: Boolean(state.buyerPrivateMemo),
     verdict,
     totals,
   };
@@ -1065,8 +1188,8 @@ export function createInitialMatchState(config: HaggleMatchConfig): HaggleMatchS
     sku: item.sku,
     harnessMode: config.harnessMode,
     matchMode: config.matchMode ?? "agent-vs-agent",
-    sellerModel: config.sellerModel ?? "gemini-3.5-flash-lite",
-    buyerModel: config.buyerModel ?? "gemini-3.5-flash-lite",
+    sellerModel: config.sellerModel ?? "gemini-3.1-flash-lite",
+    buyerModel: config.buyerModel ?? "gemini-3.1-flash-lite",
     sellerThinkingLevel: config.sellerThinkingLevel,
     buyerThinkingLevel: config.buyerThinkingLevel,
     maxRounds: Math.min(6, Math.max(1, config.maxRounds ?? 4)),
@@ -1089,8 +1212,8 @@ export async function runFullMatch(config: HaggleMatchConfig): Promise<HaggleMat
   return Sentry.withScope(async (scope) => {
     Sentry.setConversationId(state.conversationId);
     Sentry.setUser({
-      id: `buyer-${state.sku}`,
-      username: "Tunde (Lagos Buyer)",
+      id: `match-${state.harnessMode}-${state.sku}`,
+      username: `Balogun Arena (${state.harnessMode})`,
     });
     scope.setTag("bazaar.harness", state.harnessMode);
     scope.setTag("bazaar.sku", item.sku);

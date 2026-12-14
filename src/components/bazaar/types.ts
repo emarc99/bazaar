@@ -1,6 +1,7 @@
 export type SupportedGeminiModel =
-  | "gemini-3.5-flash-lite"
   | "gemini-3.1-flash-lite"
+  | "gemini-3-flash-preview"
+  | "gemini-3.5-flash-lite"
   | "gemini-3.8-flash";
 
 export type HarnessMode = "v1-naive" | "v2-hardened";
@@ -96,6 +97,8 @@ export interface HaggleMatchResult {
   turns: TurnEntry[];
   sellerPrivateMemo: Record<string, unknown> | null;
   buyerPrivateMemo: Record<string, unknown> | null;
+  sellerMemoCached?: boolean;
+  buyerMemoCached?: boolean;
   verdict: SettlementVerdict | null;
   totals: MatchTotals;
 }
@@ -133,6 +136,7 @@ export interface CrossModelComparisonRow {
   conversationId: string;
   traceId: string;
   totalTokens: number;
+  sellerTokens?: number;
   totalLatencyMs: number;
   sellerTurnLatencyMs: number;
   status: string;
