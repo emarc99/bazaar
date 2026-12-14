@@ -6,7 +6,8 @@ Sentry.init({
   tracesSampleRate:
     process.env.NODE_ENV === "development"
       ? 1.0
-      : Number(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? "0.2"),
+      : Number(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? "1.0"),
+  release: process.env.NEXT_PUBLIC_SENTRY_RELEASE ?? "bazaar@2.0.0",
   integrations: [
     Sentry.replayIntegration(),
     Sentry.feedbackIntegration({ colorScheme: "system" }),

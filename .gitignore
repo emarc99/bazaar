@@ -10,3 +10,4 @@ dist/
 *.tsbuildinfo
 next-env.d.ts
 npm-debug.log*
+src/data/.benchmark-checkpoint.json
