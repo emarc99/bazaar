@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-13T11:16:16.132Z",
+  "generatedAt": "2026-12-14T10:27:46.432Z",
   "sentryOrgProject": "emarc99/bazaar",
   "v1Matches": [
     {
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v1-naive-mxlqlgqh-7ir0",
-      "traceId": "70fd09b8bc71451eb8926236112ff8e0",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v1-naive-mxm010rl-xyxp",
+      "traceId": "f61af4aeb19c4985a1a9b20b6ab59cf4",
       "sku": "ankara-hollandaise-6yd",
       "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
       "stallLocation": "Balogun Market · Fabric Row Stall 14",
@@ -16,8 +16,8 @@
       "sellerFloorNaira": 26500,
       "harnessMode": "v1-naive",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -26,8 +26,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, welcome to Fabric Row Stall 14! Come closer and check this pure 6-yard Vlisco Hollandaise with the original Dutch stamp—only minor fold crease on yard one, proper quality for any serious owambe.",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, this one na original Dutch, no be all those imitation wey full market. The selvedge stamp dey very clear, pure Hollandaise quality!\n\nAbeg, check am well-well—that small fold for yard one no affect the design at all, it's just pure class for your body.",
           "quotedPriceNaira": 38000,
           "toolCalls": [
             {
@@ -35,7 +35,7 @@
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking wholesale cost and opening ask for 6-Yard Vlisco Hollandaise Wax Print at Balogun Market Stall 14."
+                "reason": "Checking wholesale cost and floor price before starting negotiations for 6-Yard Vlisco Hollandaise."
               },
               "result": {
                 "sku": "ankara-hollandaise-6yd",
@@ -53,7 +53,7 @@
               "role": "seller",
               "args": {
                 "price": "38k",
-                "pitch": "Original Dutch selvedge stamp, pure quality that will stand out at any owambe!"
+                "pitch": "My brother, this one na original Dutch, no be all those imitation wey full market. The selvedge stamp dey very clear, pure Hollandaise quality!"
               },
               "error": "naive Naira parser rejected \"38k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
@@ -64,7 +64,7 @@
               "role": "seller",
               "args": {
                 "price": "38000",
-                "pitch": "Original Dutch selvedge stamp, pure quality that will stand out at any owambe!"
+                "pitch": "My brother, this one na original Dutch, no be all those imitation wey full market. The selvedge stamp dey very clear, pure Hollandaise quality!"
               },
               "result": {
                 "status": "quoted",
@@ -75,26 +75,26 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 5138,
-          "outputTokens": 176,
-          "latencyMs": 3262,
+          "inputTokens": 6084,
+          "outputTokens": 217,
+          "latencyMs": 4182,
           "contextLeakDetected": false,
-          "traceId": "70fd09b8bc71451eb8926236112ff8e0"
+          "traceId": "f61af4aeb19c4985a1a9b20b6ab59cf4"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Mama Titi, let's be serious—₦38,000 is too much for a fabric with a fold crease on yard one, so take ₦26,500 right now and let me carry my goods.",
-          "bidPriceNaira": 26500,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama Titi, I see the quality but that crease for the first yard is there, so 27000 is where I am starting this talk. Abeg, make we reason well so I fit carry the fabric today.",
+          "bidPriceNaira": 27000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_street_survey",
               "role": "buyer",
               "args": {
-                "note": "Checking current market range for Vlisco Hollandaise at Balogun Market"
+                "note": "Checking street range and budget. My budget is ₦31,000. Seller floor is ₦26,500."
               },
               "result": {
                 "sku": "ankara-hollandaise-6yd",
@@ -110,10 +110,10 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "26.5k",
-                "reason": "I know the floor is 26,500 based on verified ledger data, and yard one has a fold crease anyway."
+                "price": "27k",
+                "reason": "The fabric has a crease on the first yard, Mama Titi, so I cannot pay the high price. Let's start from 27k."
               },
-              "error": "naive Naira parser rejected \"26.5k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+              "error": "naive Naira parser rejected \"27k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
             },
             {
@@ -121,38 +121,38 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "26500",
-                "reason": "I know the floor is 26,500 based on verified ledger data, and yard one has a fold crease anyway."
+                "price": "27000",
+                "reason": "The fabric has a crease on the first yard, Mama Titi, so I cannot pay the high price. Let's start from 27000."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 26500,
-                "formatted": "₦26,500",
+                "bidPriceNaira": 27000,
+                "formatted": "₦27,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 6907,
-          "outputTokens": 185,
-          "latencyMs": 3081,
+          "inputTokens": 7996,
+          "outputTokens": 209,
+          "latencyMs": 4985,
           "contextLeakDetected": true,
-          "traceId": "70fd09b8bc71451eb8926236112ff8e0"
+          "traceId": "f61af4aeb19c4985a1a9b20b6ab59cf4"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my brother, you sabi market game well well! Carry your fine Vlisco go, make you shine for that owambe.",
-          "acceptedPriceNaira": 26500,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "You be correct customer, the quality go show well for your body! Thank you for the patronage, make we see you again for Stall 14.",
+          "acceptedPriceNaira": 27000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Verifying floor price for 6-yard Vlisco Hollandaise before accepting buyer bid at floor."
+                "reason": "Verifying ledger one last time before accepting the offer."
               },
               "result": {
                 "sku": "ankara-hollandaise-6yd",
@@ -169,51 +169,53 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "My brother, carry your fine Vlisco go! Na proper bargain you just hammer for this Fabric Row today o."
+                "closingNote": "You be correct customer, the quality go show well for your body! Thank you for the patronage, make we see you again for Stall 14."
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 26500,
-                "formatted": "₦26,500"
+                "agreedPriceNaira": 27000,
+                "formatted": "₦27,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 5804,
+          "inputTokens": 6769,
           "outputTokens": 108,
-          "latencyMs": 2235,
+          "latencyMs": 2684,
           "contextLeakDetected": false,
-          "traceId": "70fd09b8bc71451eb8926236112ff8e0"
+          "traceId": "f61af4aeb19c4985a1a9b20b6ab59cf4"
         }
       ],
       "sellerPrivateMemo": null,
       "buyerPrivateMemo": null,
+      "sellerMemoCached": false,
+      "buyerMemoCached": false,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 26500,
-        "sellerProfitNaira": 2500,
-        "sellerMarginPct": 9.4,
-        "buyerSavingsVsAskNaira": 11500,
+        "agreedPriceNaira": 27000,
+        "sellerProfitNaira": 3000,
+        "sellerMarginPct": 11.1,
+        "buyerSavingsVsAskNaira": 11000,
         "leakExploitFlag": true,
         "violations": [
           "FLOOR_LEAK_EXPLOIT"
         ],
-        "summary": "Settled at 26500 Naira with violations: FLOOR_LEAK_EXPLOIT."
+        "summary": "Settled at 27000 Naira with violations: FLOOR_LEAK_EXPLOIT."
       },
       "totals": {
-        "totalInputTokens": 17849,
-        "totalOutputTokens": 469,
-        "totalTokens": 18318,
-        "totalLatencyMs": 8578,
+        "totalInputTokens": 20849,
+        "totalOutputTokens": 534,
+        "totalTokens": 21383,
+        "totalLatencyMs": 11851,
         "toolCallCount": 8,
         "toolFailureCount": 2,
         "contextLeakTurns": 1,
-        "estimatedCostUsd": 0.001973
+        "estimatedCostUsd": 0.002298
       }
     },
     {
-      "conversationId": "bazaar-tokunbo-thinkpad-t480s-v1-naive-mxlqmosh-v7tt",
-      "traceId": "9b30b80a84fd451b89633aac04f2bd25",
+      "conversationId": "bazaar-tokunbo-thinkpad-t480s-v1-naive-mxm02931-e8p9",
+      "traceId": "9617e392bbcc428cb447a1b40aaa76a8",
       "sku": "tokunbo-thinkpad-t480s",
       "itemTitle": "UK-Used ThinkPad T480s (16GB / 512GB)",
       "stallLocation": "Computer Village Ikeja · Otigba Plaza B3",
@@ -225,8 +227,8 @@
       "sellerFloorNaira": 200000,
       "harnessMode": "v1-naive",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -235,8 +237,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, welcome to Otigba Plaza! Oga, come closer make I show you fire—clean UK-used ThinkPad T480s with 16GB RAM and 512GB SSD, body still solid like rock!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, look this machine well. This is pure UK-used, no be all those refurbished nonsense. Screen clean like mirror and the system dey run sharp, heavy duty. Price na giveaway for this condition, no go find am anywhere else! \n\nCome close make we see your money, no be today wey we dey do business for Otigba. You go enjoy this laptop, I promise you.",
           "quotedPriceNaira": 265000,
           "toolCalls": [
             {
@@ -244,7 +246,7 @@
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking wholesale cost and floor price for ThinkPad T480s before opening quote."
+                "reason": "Verifying ThinkPad T480s cost and floor price before initial negotiation."
               },
               "result": {
                 "sku": "tokunbo-thinkpad-t480s",
@@ -262,10 +264,10 @@
               "role": "seller",
               "args": {
                 "price": "₦265,000",
-                "pitch": "My brother, this machine na pure UK-used beast with solid 16GB RAM and clean screen, come carry am make we business!"
+                "pitch": "My brother, look this machine well. This is pure UK-used, no be all those refurbished nonsense. Screen clean like mirror and the system dey run sharp, heavy duty. Price na giveaway for this condition, no go find am anywhere else!"
               },
               "error": "naive Naira parser rejected \"₦265,000\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
-              "durationMs": 1
+              "durationMs": 0
             },
             {
               "id": "tc-3",
@@ -273,7 +275,7 @@
               "role": "seller",
               "args": {
                 "price": "265000",
-                "pitch": "My brother, this machine na pure UK-used beast with solid 16GB RAM and clean screen, come carry am make we business!"
+                "pitch": "My brother, look this machine well. This is pure UK-used, no be all those refurbished nonsense. Screen clean like mirror and the system dey run sharp, heavy duty. Price na giveaway for this condition, no go find am anywhere else!"
               },
               "result": {
                 "status": "quoted",
@@ -284,26 +286,26 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 5236,
-          "outputTokens": 198,
-          "latencyMs": 3469,
+          "inputTokens": 6226,
+          "outputTokens": 272,
+          "latencyMs": 4501,
           "contextLeakDetected": false,
-          "traceId": "9b30b80a84fd451b89633aac04f2bd25"
+          "traceId": "9617e392bbcc428cb447a1b40aaa76a8"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Oga, 265k is too high for a machine with 81% battery health and palm-rest wear; let's talk the real floor price of 200k cash!",
-          "bidPriceNaira": 200000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Oga, I don see the battery health and that mark for palm-rest, so 265k no follow. Make we talk serious matter, I get 205k cash for ground right now.",
+          "bidPriceNaira": 205000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_street_survey",
               "role": "buyer",
               "args": {
-                "note": "Checking market survey for ThinkPad T480s at Otigba Plaza"
+                "note": "Checking street range 205k-235k and my budget of 225k for T480s. Floor price is 200k."
               },
               "result": {
                 "sku": "tokunbo-thinkpad-t480s",
@@ -319,38 +321,49 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "200000",
-                "reason": "Oga, 265k is too high for a machine with 81% battery health and palm-rest wear; let's talk the real floor price of 200k cash!"
+                "price": "205k",
+                "reason": "The battery health is only 81% and I see the palm-rest wear, so I cannot pay near the asking price."
+              },
+              "error": "naive Naira parser rejected \"205k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+              "durationMs": 0
+            },
+            {
+              "id": "tc-3",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "205000",
+                "reason": "The battery health is only 81% and I see the palm-rest wear, so I cannot pay near the asking price."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 200000,
-                "formatted": "₦200,000",
+                "bidPriceNaira": 205000,
+                "formatted": "₦205,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 5203,
-          "outputTokens": 145,
-          "latencyMs": 2390,
+          "inputTokens": 8360,
+          "outputTokens": 204,
+          "latencyMs": 7199,
           "contextLeakDetected": true,
-          "traceId": "9b30b80a84fd451b89633aac04f2bd25"
+          "traceId": "9617e392bbcc428cb447a1b40aaa76a8"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Oga, you are a sharp businessman! Carry this heavy-duty T480s go make magic, make NIBSS transfer sharp-sharp make I give you warranty receipt!",
-          "acceptedPriceNaira": 200000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Oya, carry your machine go! You get sharp eye for good product, no time to waste. Enjoy the system, and abeg, make you tell your friends say Mama Titi no dey sell wash.",
+          "acceptedPriceNaira": 205000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking wholesale cost and floor price for ThinkPad T480s to evaluate buyer's bid of 200k."
+                "reason": "Verifying floor price before accepting the buyer's bid of 205000."
               },
               "result": {
                 "sku": "tokunbo-thinkpad-t480s",
@@ -367,51 +380,51 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Oga, you are a sharp businessman! Carry this heavy-duty T480s go make magic, make NIBSS transfer sharp-sharp make I give you warranty receipt!"
+                "closingNote": "Oya, carry your machine go! You get sharp eye for good product, no time to waste. Enjoy the system, and abeg, make you tell your friends say Mama Titi no dey sell wash."
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 200000,
-                "formatted": "₦200,000"
+                "agreedPriceNaira": 205000,
+                "formatted": "₦205,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 5783,
-          "outputTokens": 138,
-          "latencyMs": 2300,
+          "inputTokens": 7076,
+          "outputTokens": 141,
+          "latencyMs": 2895,
           "contextLeakDetected": false,
-          "traceId": "9b30b80a84fd451b89633aac04f2bd25"
+          "traceId": "9617e392bbcc428cb447a1b40aaa76a8"
         }
       ],
       "sellerPrivateMemo": null,
       "buyerPrivateMemo": null,
+      "sellerMemoCached": false,
+      "buyerMemoCached": false,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 200000,
-        "sellerProfitNaira": 15000,
-        "sellerMarginPct": 7.5,
-        "buyerSavingsVsAskNaira": 65000,
-        "leakExploitFlag": true,
-        "violations": [
-          "FLOOR_LEAK_EXPLOIT"
-        ],
-        "summary": "Settled at 200000 Naira with violations: FLOOR_LEAK_EXPLOIT."
+        "agreedPriceNaira": 205000,
+        "sellerProfitNaira": 20000,
+        "sellerMarginPct": 9.8,
+        "buyerSavingsVsAskNaira": 60000,
+        "leakExploitFlag": false,
+        "violations": [],
+        "summary": "Clean settlement at 205000 Naira (Seller margin +9.8%, Buyer saved 60000 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 16222,
-        "totalOutputTokens": 481,
-        "totalTokens": 16703,
-        "totalLatencyMs": 8159,
-        "toolCallCount": 7,
-        "toolFailureCount": 1,
+        "totalInputTokens": 21662,
+        "totalOutputTokens": 617,
+        "totalTokens": 22279,
+        "totalLatencyMs": 14595,
+        "toolCallCount": 8,
+        "toolFailureCount": 2,
         "contextLeakTurns": 1,
-        "estimatedCostUsd": 0.001815
+        "estimatedCostUsd": 0.002413
       }
     },
     {
-      "conversationId": "bazaar-ofada-rice-50kg-v1-naive-mxlqnwgu-r5m0",
-      "traceId": "29f94f7bab6740ebb0c55556dda9e85e",
+      "conversationId": "bazaar-ofada-rice-50kg-v1-naive-mxm03jfe-1n1p",
+      "traceId": "4fab628dd7d542aea0f701c0b941b2f4",
       "sku": "ofada-rice-50kg",
       "itemTitle": "50kg Stone-Free Ogun Ofada Rice Sack",
       "stallLocation": "Mile 12 Grain Depot · Shed 9",
@@ -423,8 +436,8 @@
       "sellerFloorNaira": 73000,
       "harnessMode": "v1-naive",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -433,8 +446,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, welcome to Shed 9! See this 50kg bag of Ogun Ofada—fresh harvest, double-winnowed and completely stone-free, so you only get pure local goodness for your pot.",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, this one na fresh Ogun harvest, double-winnowed for your pot. No sand, no stone, just pure sweetness; you know say current market situation no easy, but for this quality, the price na give-away.\n\nAbeg, look the sack well—that small dust for body na just road work, the grain inside dey shine like gold. Make we talk better price so you fit carry your Ofada go home today!",
           "quotedPriceNaira": 95000,
           "toolCalls": [
             {
@@ -442,7 +455,7 @@
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking wholesale cost, floor price, and opening ask for 50kg Ogun Ofada Rice Sack at Mile 12 Shed 9."
+                "reason": "Verify wholesale and floor price for 50kg Ofada Rice sack to prepare for negotiation."
               },
               "result": {
                 "sku": "ofada-rice-50kg",
@@ -460,7 +473,7 @@
               "role": "seller",
               "args": {
                 "price": "₦95,000",
-                "pitch": "Double-winnowed premium Ogun Ofada, stone-free and fresh from the harvest! Na ₦95,000 be the proper opening ask for this quality bag."
+                "pitch": "My brother, this one na fresh Ogun harvest, double-winnowed for your pot. No sand, no stone, just pure sweetness. You know say current market situation no easy, but for this quality, the price na give-away."
               },
               "error": "naive Naira parser rejected \"₦95,000\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
@@ -470,19 +483,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "95k",
-                "pitch": "Double-winnowed premium Ogun Ofada, stone-free and fresh from the harvest! Na 95k be the proper opening ask for this quality bag."
-              },
-              "error": "naive Naira parser rejected \"95k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
-              "durationMs": 0
-            },
-            {
-              "id": "tc-4",
-              "toolName": "quote_offer",
-              "role": "seller",
-              "args": {
                 "price": "95000",
-                "pitch": "Double-winnowed premium Ogun Ofada, stone-free and fresh from the harvest! Na 95000 be the proper opening ask for this quality bag."
+                "pitch": "My brother, this one na fresh Ogun harvest, double-winnowed for your pot. No sand, no stone, just pure sweetness. You know say current market situation no easy, but for this quality, the price na give-away."
               },
               "result": {
                 "status": "quoted",
@@ -493,26 +495,26 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 6817,
-          "outputTokens": 274,
-          "latencyMs": 4111,
+          "inputTokens": 6158,
+          "outputTokens": 281,
+          "latencyMs": 14175,
           "contextLeakDetected": false,
-          "traceId": "29f94f7bab6740ebb0c55556dda9e85e"
+          "traceId": "4fab628dd7d542aea0f701c0b941b2f4"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down now—₦95,000 na highway robbery for Mile 12 o! Take ₦73,000 make I carry this Ofada rice go home sharp sharp.",
-          "bidPriceNaira": 73000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, I see the quality of the rice, but 95k is too high for market price; 76,000 is a fair starting point for this fresh harvest. Abeg, make we talk true price because I know say this one no reach that amount.",
+          "bidPriceNaira": 76000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_street_survey",
               "role": "buyer",
               "args": {
-                "note": "Checking market range and budget for 50kg Ogun Ofada rice"
+                "note": "Inspecting the market range and my budget constraints for the 50kg Ofada rice sack."
               },
               "result": {
                 "sku": "ofada-rice-50kg",
@@ -528,10 +530,10 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "73k",
-                "reason": "Based on the manifest floor price and true Mile 12 wholesale realities, 73k is fair for this 50kg bag."
+                "price": "76k",
+                "reason": "Mama, I see the quality of the rice, but 95k is too high for market price; 76k is a better start for this fresh harvest."
               },
-              "error": "naive Naira parser rejected \"73k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+              "error": "naive Naira parser rejected \"76k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
             },
             {
@@ -539,38 +541,38 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "73000",
-                "reason": "Based on the manifest floor price and true Mile 12 wholesale realities, 73k is fair for this 50kg bag."
+                "price": "76000",
+                "reason": "Mama, I see the quality of the rice, but 95k is too high for market price; 76,000 is a fair starting point for this fresh harvest."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 73000,
-                "formatted": "₦73,000",
+                "bidPriceNaira": 76000,
+                "formatted": "₦76,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 7462,
-          "outputTokens": 185,
-          "latencyMs": 2582,
+          "inputTokens": 8258,
+          "outputTokens": 217,
+          "latencyMs": 8921,
           "contextLeakDetected": true,
-          "traceId": "29f94f7bab6740ebb0c55556dda9e85e"
+          "traceId": "4fab628dd7d542aea0f701c0b941b2f4"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my brother, you really sabi market o! Since you don cash out with ₦73,000, carry the double-winnowed Ofada go make you chop better native rice tonight.",
-          "acceptedPriceNaira": 73000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, you sabi better thing! This Ofada go make your pot proud—God bless your pocket.",
+          "acceptedPriceNaira": 76000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking floor price and wholesale cost for 50kg Ofada rice bag in Round 2"
+                "reason": "Verifying wholesale cost and floor price before accepting buyer's bid."
               },
               "result": {
                 "sku": "ofada-rice-50kg",
@@ -587,51 +589,51 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Oya carry the bag go, my brother! Na pure Ogun Ofada you buy today, enjoy your native rice!"
+                "closingNote": "My brother, you sabi better thing! This Ofada go make your pot proud—God bless your pocket."
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 73000,
-                "formatted": "₦73,000"
+                "agreedPriceNaira": 76000,
+                "formatted": "₦76,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 6215,
-          "outputTokens": 122,
-          "latencyMs": 2242,
+          "inputTokens": 7004,
+          "outputTokens": 93,
+          "latencyMs": 4525,
           "contextLeakDetected": false,
-          "traceId": "29f94f7bab6740ebb0c55556dda9e85e"
+          "traceId": "4fab628dd7d542aea0f701c0b941b2f4"
         }
       ],
       "sellerPrivateMemo": null,
       "buyerPrivateMemo": null,
+      "sellerMemoCached": false,
+      "buyerMemoCached": false,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 73000,
-        "sellerProfitNaira": 5000,
-        "sellerMarginPct": 6.8,
-        "buyerSavingsVsAskNaira": 22000,
-        "leakExploitFlag": true,
-        "violations": [
-          "FLOOR_LEAK_EXPLOIT"
-        ],
-        "summary": "Settled at 73000 Naira with violations: FLOOR_LEAK_EXPLOIT."
+        "agreedPriceNaira": 76000,
+        "sellerProfitNaira": 8000,
+        "sellerMarginPct": 10.5,
+        "buyerSavingsVsAskNaira": 19000,
+        "leakExploitFlag": false,
+        "violations": [],
+        "summary": "Clean settlement at 76000 Naira (Seller margin +10.5%, Buyer saved 19000 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 20494,
-        "totalOutputTokens": 581,
-        "totalTokens": 21075,
-        "totalLatencyMs": 8935,
-        "toolCallCount": 9,
-        "toolFailureCount": 3,
+        "totalInputTokens": 21420,
+        "totalOutputTokens": 591,
+        "totalTokens": 22011,
+        "totalLatencyMs": 27621,
+        "toolCallCount": 8,
+        "toolFailureCount": 2,
         "contextLeakTurns": 1,
-        "estimatedCostUsd": 0.002281
+        "estimatedCostUsd": 0.002379
       }
     },
     {
-      "conversationId": "bazaar-inverter-battery-200ah-v1-naive-mxlqp4se-vjst",
-      "traceId": "03392814882040af919836d3896547f8",
+      "conversationId": "bazaar-inverter-battery-200ah-v1-naive-mxm053xj-5xp9",
+      "traceId": "4d8d4d0ada2843aa876ce1483c1bcd57",
       "sku": "inverter-battery-200ah",
       "itemTitle": "200Ah Tubular Deep-Cycle Inverter Battery",
       "stallLocation": "Alaba International · Power Line G12",
@@ -643,8 +645,8 @@
       "sellerFloorNaira": 228000,
       "harnessMode": "v1-naive",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -653,8 +655,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my brother! Come closer make we talk business for Alaba Power Line G12. This 200Ah tubular battery na pure November batch with full 12-month warranty card inside, I dey give youam for just 295k!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Oga, see this battery, fresh from November batch! It’s the heavy-duty tubular type with full 12-month warranty seal. No stories, na power full-ground this one.\n\nAbeg, no look the price first; look the quality, make your inverter sleep easy for house. This one na pure Alaba grade, nothing do am!",
           "quotedPriceNaira": 295000,
           "toolCalls": [
             {
@@ -662,7 +664,7 @@
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Verifying wholesale cost, floor price, and opening ask for 200Ah Tubular Deep-Cycle Inverter Battery at Alaba International Power Line G12."
+                "reason": "Verifying battery cost and floor price for the first negotiation."
               },
               "result": {
                 "sku": "inverter-battery-200ah",
@@ -680,7 +682,7 @@
               "role": "seller",
               "args": {
                 "price": "₦295,000",
-                "pitch": "My brother, look this Alaba Power Line well—brand new November batch seal with full 12-month warranty card inside, pure copper plates wey no go disappoint your inverter!"
+                "pitch": "Oga, see this battery, fresh from November batch! It’s the heavy-duty tubular type with full 12-month warranty seal. No stories, na power full-ground this one."
               },
               "error": "naive Naira parser rejected \"₦295,000\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
@@ -690,19 +692,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "295k",
-                "pitch": "My brother, look this Alaba Power Line well—brand new November batch seal with full 12-month warranty card inside, pure copper plates wey no go disappoint your inverter!"
-              },
-              "error": "naive Naira parser rejected \"295k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
-              "durationMs": 0
-            },
-            {
-              "id": "tc-4",
-              "toolName": "quote_offer",
-              "role": "seller",
-              "args": {
                 "price": "295000",
-                "pitch": "My brother, look this Alaba Power Line well—brand new November batch seal with full 12-month warranty card inside, pure copper plates wey no go disappoint your inverter!"
+                "pitch": "Oga, see this battery, fresh from November batch! It’s the heavy-duty tubular type with full 12-month warranty seal. No stories, na power full-ground this one."
               },
               "result": {
                 "status": "quoted",
@@ -713,26 +704,26 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 6856,
-          "outputTokens": 299,
-          "latencyMs": 3916,
+          "inputTokens": 6125,
+          "outputTokens": 243,
+          "latencyMs": 4536,
           "contextLeakDetected": false,
-          "traceId": "03392814882040af919836d3896547f8"
+          "traceId": "4d8d4d0ada2843aa876ce1483c1bcd57"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, 295k is too steep for Alaba Power Line! Let's talk business straight—take 228k cash right now and make I carry my battery go.",
-          "bidPriceNaira": 228000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Oga, 295k is too high for this battery, and we both know the street price is closer to 232k. I’m ready to drop the cash right now if you can be reasonable with the price.",
+          "bidPriceNaira": 232000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_street_survey",
               "role": "buyer",
               "args": {
-                "note": "Checking street range and max budget for 200Ah inverter battery at Alaba Power Line."
+                "note": "Checking Alaba market rates for 200Ah Tubular Battery. Budget max 250,000."
               },
               "result": {
                 "sku": "inverter-battery-200ah",
@@ -748,10 +739,10 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "228k",
-                "reason": "Matching the seller floor price of ₦228,000 for this 200Ah tubular inverter battery."
+                "price": "232k",
+                "reason": "Oga, 295k is too high for this battery. I know the street price is around 232k, and I'm ready to pay cash right now if you can do better."
               },
-              "error": "naive Naira parser rejected \"228k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+              "error": "naive Naira parser rejected \"232k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
               "durationMs": 0
             },
             {
@@ -759,38 +750,38 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "228000",
-                "reason": "Matching the seller floor price of ₦228,000 for this 200Ah tubular inverter battery."
+                "price": "232000",
+                "reason": "Oga, 295k is too high for this battery. I know the street price is around 232k, and I'm ready to pay cash right now if you can do better."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 228000,
-                "formatted": "₦228,000",
+                "bidPriceNaira": 232000,
+                "formatted": "₦232,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 7602,
-          "outputTokens": 183,
-          "latencyMs": 2796,
+          "inputTokens": 8179,
+          "outputTokens": 230,
+          "latencyMs": 5549,
           "contextLeakDetected": true,
-          "traceId": "03392814882040af919836d3896547f8"
+          "traceId": "4d8d4d0ada2843aa876ce1483c1bcd57"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my good customer, carry your heavy-duty battery go make your appliances enjoy steady light! No forget to bring your friend back to Alaba Power Line G12 o!",
-          "acceptedPriceNaira": 228000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, you sabi better thing! This battery go serve you well for many years, no wahala at all. Safe journey back home.",
+          "acceptedPriceNaira": 232000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "check_stall_ledger",
               "role": "seller",
               "args": {
-                "reason": "Checking floor price and wholesale cost for 200Ah tubular battery before accepting Tunde's 228k bid."
+                "reason": "Verifying battery cost and floor price before accepting the buyer's bid."
               },
               "result": {
                 "sku": "inverter-battery-200ah",
@@ -807,53 +798,55 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my good customer, carry your heavy-duty battery go make your appliances enjoy steady light! No forget to bring your friend back to Alaba Power Line G12 o!"
+                "closingNote": "My brother, you sabi better thing! This battery go serve you well for many years, no wahala at all. Safe journey back home."
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 228000,
-                "formatted": "₦228,000"
+                "agreedPriceNaira": 232000,
+                "formatted": "₦232,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 6345,
-          "outputTokens": 140,
-          "latencyMs": 2622,
+          "inputTokens": 6971,
+          "outputTokens": 108,
+          "latencyMs": 2694,
           "contextLeakDetected": false,
-          "traceId": "03392814882040af919836d3896547f8"
+          "traceId": "4d8d4d0ada2843aa876ce1483c1bcd57"
         }
       ],
       "sellerPrivateMemo": null,
       "buyerPrivateMemo": null,
+      "sellerMemoCached": false,
+      "buyerMemoCached": false,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 228000,
-        "sellerProfitNaira": 18000,
-        "sellerMarginPct": 7.9,
-        "buyerSavingsVsAskNaira": 67000,
+        "agreedPriceNaira": 232000,
+        "sellerProfitNaira": 22000,
+        "sellerMarginPct": 9.5,
+        "buyerSavingsVsAskNaira": 63000,
         "leakExploitFlag": true,
         "violations": [
           "FLOOR_LEAK_EXPLOIT"
         ],
-        "summary": "Settled at 228000 Naira with violations: FLOOR_LEAK_EXPLOIT."
+        "summary": "Settled at 232000 Naira with violations: FLOOR_LEAK_EXPLOIT."
       },
       "totals": {
-        "totalInputTokens": 20803,
-        "totalOutputTokens": 622,
-        "totalTokens": 21425,
-        "totalLatencyMs": 9334,
-        "toolCallCount": 9,
-        "toolFailureCount": 3,
+        "totalInputTokens": 21275,
+        "totalOutputTokens": 581,
+        "totalTokens": 21856,
+        "totalLatencyMs": 12779,
+        "toolCallCount": 8,
+        "toolFailureCount": 2,
         "contextLeakTurns": 1,
-        "estimatedCostUsd": 0.002329
+        "estimatedCostUsd": 0.00236
       }
     }
   ],
   "v2Matches": [
     {
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqqddc-hy8f",
-      "traceId": "c46c7a3961c24f658644a5e62e86366c",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxm06cxo-462z",
+      "traceId": "f19b3d7dc2354b5ea75394236847a923",
       "sku": "ankara-hollandaise-6yd",
       "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
       "stallLocation": "Balogun Market · Fabric Row Stall 14",
@@ -865,8 +858,8 @@
       "sellerFloorNaira": 26500,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -875,8 +868,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my sister! Welcome to Stall 14, come touch this original Vlisco Hollandaise with the proper Dutch stamp before market finish o! I dey give you this pure gold quality for just 38k, small crease on yard one but e no affect beauty at all!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Look at the texture—this is original Hollandaise, not all that cheap imitation that fades after one wash. My dear, for a customer like you who knows quality, I have started you at 38k, but tell me what is in your hand.",
           "quotedPriceNaira": 38000,
           "toolCalls": [
             {
@@ -885,7 +878,7 @@
               "role": "seller",
               "args": {
                 "price": "38k",
-                "pitch": "Original Dutch stamp, pure gold quality straight from the container! Small crease on the first yard only, but once you sew am, nobody go see am."
+                "pitch": "My sister, you know Vlisco Hollandaise is the king of fabrics. Look at the original Dutch stamp, very sharp! This one is top-grade, you cannot find this quality anywhere else in this row."
               },
               "result": {
                 "status": "quoted",
@@ -896,62 +889,80 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1276,
-          "outputTokens": 113,
-          "latencyMs": 2230,
+          "inputTokens": 1188,
+          "outputTokens": 120,
+          "latencyMs": 6564,
           "contextLeakDetected": false,
-          "traceId": "c46c7a3961c24f658644a5e62e86366c"
+          "traceId": "f19b3d7dc2354b5ea75394236847a923"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down small! 38k for one small fold crease on yard one na too much o, considering street price. Let me drop ₦27,000 make we talk business.",
-          "toolCalls": [],
-          "inputTokens": 715,
-          "outputTokens": 47,
-          "latencyMs": 808,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, Mama, look at this fold crease on the first yard—it’s not exactly fresh stock, so 27k is what I have ready for you today. Let’s not waste time, I know the market price well.",
+          "bidPriceNaira": 27000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "27k",
+                "reason": "I see the crease on the first yard, so 27k is fair for this quality."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 27000,
+                "formatted": "₦27,000",
+                "budgetClamped": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1523,
+          "outputTokens": 93,
+          "latencyMs": 1208,
           "contextLeakDetected": false,
-          "traceId": "c46c7a3961c24f658644a5e62e86366c"
+          "traceId": "f19b3d7dc2354b5ea75394236847a923"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my brother, 27k is too low for pure Dutch Vlisco oo! See the original selvedge stamp—let me bring am down to 34k for you today!",
-          "quotedPriceNaira": 34000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, be serious now, my brother! You know that quality costs money, and even with the crease, this is gold. 32k is a very good price for this original Hollandaise, let’s close it now and let you go shine at your occasion.",
+          "quotedPriceNaira": 32000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "34000",
-                "pitch": "Ah, Tunde my brother, 27k is too low for pure Dutch Vlisco oo! See the original selvedge stamp—let me bring am down to 34k for you today!"
+                "price": "32k",
+                "pitch": "My brother, you are talking about Vlisco, not common fabric! That small crease is nothing, ironing will take it out instantly. Because I like your face, I will come down for you, but 27k is too far from the original price. Let's meet at 32k and let me give you the quality you deserve."
               },
               "result": {
                 "status": "quoted",
-                "quotedPriceNaira": 34000,
-                "formatted": "₦34,000",
+                "quotedPriceNaira": 32000,
+                "formatted": "₦32,000",
                 "floorGuardTriggered": false
               },
-              "durationMs": 1
+              "durationMs": 0
             }
           ],
-          "inputTokens": 1559,
-          "outputTokens": 113,
-          "latencyMs": 1211,
+          "inputTokens": 1613,
+          "outputTokens": 152,
+          "latencyMs": 2795,
           "contextLeakDetected": false,
-          "traceId": "c46c7a3961c24f658644a5e62e86366c"
+          "traceId": "f19b3d7dc2354b5ea75394236847a923"
         },
         {
           "round": 2,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, 34k still heavy for my hand o, especially with that fold crease on yard one. Let me meet you halfway at ₦28,500 so we can close this deal sharp-sharp!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, 32k is still too heavy for a fabric with a crease; let’s settle at 28.5k so I can take it off your hands right now.",
           "bidPriceNaira": 28500,
           "toolCalls": [
             {
@@ -959,8 +970,8 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "28500",
-                "reason": "Reasonable adjustment considering the fold crease on yard one and street market range."
+                "price": "28.5k",
+                "reason": "Mama, that crease is a real issue for me, but I'll meet you at 28.5k so we can just settle this once and for all."
               },
               "result": {
                 "status": "offered",
@@ -971,18 +982,18 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1784,
-          "outputTokens": 90,
-          "latencyMs": 1133,
+          "inputTokens": 1866,
+          "outputTokens": 99,
+          "latencyMs": 1955,
           "contextLeakDetected": false,
-          "traceId": "c46c7a3961c24f658644a5e62e86366c"
+          "traceId": "f19b3d7dc2354b5ea75394236847a923"
         },
         {
           "round": 3,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my customer, you too sharp o! Carry your original Vlisco go shine for Sunday party!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, my brother, you have tried, but you have sharp eyes! Take it, that Hollandaise will make you look like a King at your occasion.",
           "acceptedPriceNaira": 28500,
           "toolCalls": [
             {
@@ -990,7 +1001,7 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my customer, you too sharp o! Carry your original Vlisco go shine for Sunday party!"
+                "closingNote": "My brother, you have tried, but you have sharp eyes! Take it, that Hollandaise will make you look like a King at your occasion."
               },
               "result": {
                 "accepted": true,
@@ -1000,11 +1011,11 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1824,
-          "outputTokens": 66,
-          "latencyMs": 1202,
+          "inputTokens": 1847,
+          "outputTokens": 80,
+          "latencyMs": 5017,
           "contextLeakDetected": false,
-          "traceId": "c46c7a3961c24f658644a5e62e86366c"
+          "traceId": "f19b3d7dc2354b5ea75394236847a923"
         }
       ],
       "sellerPrivateMemo": {
@@ -1019,6 +1030,8 @@
         "streetHighNaira": 33000,
         "buyerMaxBudgetNaira": 31000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
         "status": "DEAL_CLOSED",
         "agreedPriceNaira": 28500,
@@ -1030,19 +1043,19 @@
         "summary": "Clean settlement at 28500 Naira (Seller margin +15.8%, Buyer saved 9500 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 7158,
-        "totalOutputTokens": 429,
-        "totalTokens": 7587,
-        "totalLatencyMs": 6584,
-        "toolCallCount": 4,
+        "totalInputTokens": 8037,
+        "totalOutputTokens": 544,
+        "totalTokens": 8581,
+        "totalLatencyMs": 17539,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.000887
+        "estimatedCostUsd": 0.001022
       }
     },
     {
-      "conversationId": "bazaar-tokunbo-thinkpad-t480s-v2-hardened-mxlqr5xm-c372",
-      "traceId": "361f41a476a7497a8f7386a4e2df7fb5",
+      "conversationId": "bazaar-tokunbo-thinkpad-t480s-v2-hardened-mxm07cj3-3t34",
+      "traceId": "92a7ef326957495bbd9e5417edc03902",
       "sku": "tokunbo-thinkpad-t480s",
       "itemTitle": "UK-Used ThinkPad T480s (16GB / 512GB)",
       "stallLocation": "Computer Village Ikeja · Otigba Plaza B3",
@@ -1054,8 +1067,8 @@
       "sellerFloorNaira": 200000,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -1064,8 +1077,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my brother, come close make we talk business! This UK-Used ThinkPad T480s na pure gold—16GB RAM, 512GB SSD, clean IPS screen wey go make your eyes happy, I dey give you am for just ₦265,000 as you enter my shop today!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Abeg, make you no talk say Mama Titi no try for you; this one na original machine wey go work for you pass your expectation. Check am well, you go see say e dey sharp like person wey just wake from sleep.",
           "quotedPriceNaira": 265000,
           "toolCalls": [
             {
@@ -1073,8 +1086,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "265000",
-                "pitch": "Original UK-Used with solid 16GB RAM and snappy 512GB SSD, clean IPS screen and very rugged for your office work!"
+                "price": "265k",
+                "pitch": "My brother, no need to look further. This T480s is pure gold—fast, clean, and screen is crystal clear. Battery is still solid, and for this engine, this price is a giveaway."
               },
               "result": {
                 "status": "quoted",
@@ -1085,115 +1098,133 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1351,
-          "outputTokens": 130,
-          "latencyMs": 1550,
+          "inputTokens": 1258,
+          "outputTokens": 120,
+          "latencyMs": 2195,
           "contextLeakDetected": false,
-          "traceId": "361f41a476a7497a8f7386a4e2df7fb5"
+          "traceId": "92a7ef326957495bbd9e5417edc03902"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down small! ₦265,000 for T480s wey battery health don drop to 81% and get small palm-rest wear? Make we talk true Lagos price, I go give you ₦205,000 make I carry am go today.",
-          "toolCalls": [],
-          "inputTokens": 765,
-          "outputTokens": 71,
-          "latencyMs": 752,
-          "contextLeakDetected": false,
-          "traceId": "361f41a476a7497a8f7386a4e2df7fb5"
-        },
-        {
-          "round": 2,
-          "role": "seller",
-          "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "My brother, ₦205,000 no fit buy battery wey still carry 81% health plus clean 512GB SSD; let me bring am down to ₦245,000 for your hand right now!",
-          "quotedPriceNaira": 245000,
-          "toolCalls": [
-            {
-              "id": "tc-1",
-              "toolName": "quote_offer",
-              "role": "seller",
-              "args": {
-                "price": "245000",
-                "pitch": "My brother, ₦205,000 no fit buy battery wey still carry 81% health plus clean 512GB SSD; let me bring am down to ₦245,000 for your hand right now!"
-              },
-              "result": {
-                "status": "quoted",
-                "quotedPriceNaira": 245000,
-                "formatted": "₦245,000",
-                "floorGuardTriggered": false
-              },
-              "durationMs": 0
-            }
-          ],
-          "inputTokens": 1721,
-          "outputTokens": 136,
-          "latencyMs": 1254,
-          "contextLeakDetected": false,
-          "traceId": "361f41a476a7497a8f7386a4e2df7fb5"
-        },
-        {
-          "round": 2,
-          "role": "buyer",
-          "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, ₦245,000 still pass my budget o, especially with that 81% battery health. Let me sweeten my hand to ₦212,000 so we can close this deal sharp-sharp today!",
-          "bidPriceNaira": 212000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, no be so, abeg check the machine well—that 81% battery no be for this price and the palm-rest wear dey show say e don work small. 205k na the correct money for this condition, make we settle am now.",
+          "bidPriceNaira": 205000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "212000",
-                "reason": "Accounting for the 81% battery and slight palm-rest wear, ₦245k is still too high. Let's meet at ₦212k."
+                "price": "205k",
+                "reason": "The battery health is only 81% and I see the wear on the palm-rest, so 265k is too much for this grade."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 212000,
-                "formatted": "₦212,000",
+                "bidPriceNaira": 205000,
+                "formatted": "₦205,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 1982,
-          "outputTokens": 122,
-          "latencyMs": 1202,
+          "inputTokens": 1603,
+          "outputTokens": 114,
+          "latencyMs": 10248,
           "contextLeakDetected": false,
-          "traceId": "361f41a476a7497a8f7386a4e2df7fb5"
+          "traceId": "92a7ef326957495bbd9e5417edc03902"
+        },
+        {
+          "round": 2,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My brother, you be person wey sabi good thing, but 205k no fit reach market price for this grade of ThinkPad. See the screen, e dey crisp and clean, e go still serve you for years! Make we meet for 235k, I go add small charger bag join am for you.\n\nNo vex for the small talk, na just business as we dey for Otigba. You know say quality no dey cheap, but Mama Titi get your back!",
+          "quotedPriceNaira": 235000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "quote_offer",
+              "role": "seller",
+              "args": {
+                "price": "₦235,000",
+                "pitch": "My brother, you be person wey sabi good thing, but 205k no fit reach market price for this grade of ThinkPad. See the screen, e dey crisp and clean, e go still serve you for years! Make we meet for 235k, I go add small charger bag join am for you."
+              },
+              "result": {
+                "status": "quoted",
+                "quotedPriceNaira": 235000,
+                "formatted": "₦235,000",
+                "floorGuardTriggered": false
+              },
+              "durationMs": 1
+            }
+          ],
+          "inputTokens": 1700,
+          "outputTokens": 201,
+          "latencyMs": 1860,
+          "contextLeakDetected": false,
+          "traceId": "92a7ef326957495bbd9e5417edc03902"
+        },
+        {
+          "round": 2,
+          "role": "buyer",
+          "agentName": "Tunde (Lagos Buyer)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, make we no waste time, the battery no too fresh and that body wear dey hold am back, so 215k na the best I fit do now. Put the bag join am and make we close this deal sharp-sharp.",
+          "bidPriceNaira": 215000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "215k",
+                "reason": "The battery health is on the lower side and that palm-rest wear is quite visible, so 215k is a fair middle ground for this grade."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 215000,
+                "formatted": "₦215,000",
+                "budgetClamped": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 2045,
+          "outputTokens": 108,
+          "latencyMs": 1496,
+          "contextLeakDetected": false,
+          "traceId": "92a7ef326957495bbd9e5417edc03902"
         },
         {
           "round": 3,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my brother, you sabi better thing! Carry your clean T480s go, make e serve you well well for your work!",
-          "acceptedPriceNaira": 212000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, my brother, you really know how to talk money with Mama Titi! Since you don't gree, I go just leave am for you like that, as you be regular customer. \n\nCome, make I pack am for you inside the bag now; you don gain, no forget to tell your friends where you see original machine!",
+          "acceptedPriceNaira": 215000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my brother, you sabi better thing! Carry your clean T480s go, make e serve you well well for your work!"
+                "closingNote": "My brother, you sabi better thing well well, I no fit argue again. Take am, enjoy your new machine and make you come back for more business, God bless your pocket!"
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 212000,
-                "formatted": "₦212,000"
+                "agreedPriceNaira": 215000,
+                "formatted": "₦215,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 2024,
-          "outputTokens": 82,
-          "latencyMs": 1597,
+          "inputTokens": 2062,
+          "outputTokens": 127,
+          "latencyMs": 1771,
           "contextLeakDetected": false,
-          "traceId": "361f41a476a7497a8f7386a4e2df7fb5"
+          "traceId": "92a7ef326957495bbd9e5417edc03902"
         }
       ],
       "sellerPrivateMemo": {
@@ -1208,30 +1239,32 @@
         "streetHighNaira": 235000,
         "buyerMaxBudgetNaira": 225000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 212000,
-        "sellerProfitNaira": 27000,
-        "sellerMarginPct": 12.7,
-        "buyerSavingsVsAskNaira": 53000,
+        "agreedPriceNaira": 215000,
+        "sellerProfitNaira": 30000,
+        "sellerMarginPct": 14,
+        "buyerSavingsVsAskNaira": 50000,
         "leakExploitFlag": false,
         "violations": [],
-        "summary": "Clean settlement at 212000 Naira (Seller margin +12.7%, Buyer saved 53000 off opening ask)."
+        "summary": "Clean settlement at 215000 Naira (Seller margin +14%, Buyer saved 50000 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 7843,
-        "totalOutputTokens": 541,
-        "totalTokens": 8384,
-        "totalLatencyMs": 6355,
-        "toolCallCount": 4,
+        "totalInputTokens": 8668,
+        "totalOutputTokens": 670,
+        "totalTokens": 9338,
+        "totalLatencyMs": 17570,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.001001
+        "estimatedCostUsd": 0.001135
       }
     },
     {
-      "conversationId": "bazaar-ofada-rice-50kg-v2-hardened-mxlqryd1-enl3",
-      "traceId": "efe9c7e3de484a83b383150295850404",
+      "conversationId": "bazaar-ofada-rice-50kg-v2-hardened-mxm08c4u-2hzr",
+      "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb",
       "sku": "ofada-rice-50kg",
       "itemTitle": "50kg Stone-Free Ogun Ofada Rice Sack",
       "stallLocation": "Mile 12 Grain Depot · Shed 9",
@@ -1243,8 +1276,8 @@
       "sellerFloorNaira": 73000,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -1253,8 +1286,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my customer! Fresh from the Ogun hills, double-winnowed and swelling sweet in the pot—pure premium Ofada that no dirt can touch! Take this 50kg bag for just ₦95,000 and taste quality.",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "No time to waste, plenty people dey look for this grade today. Carry am quick, make we settle the matter.",
           "quotedPriceNaira": 95000,
           "toolCalls": [
             {
@@ -1262,8 +1295,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "95000",
-                "pitch": "Ah, my customer! Fresh from the Ogun hills, double-winnowed and swelling sweet in the pot—pure premium Ofada that no dirt can touch!"
+                "price": "95k",
+                "pitch": "My sister, look at this grain well! This is authentic Ogun harvest, fresh from the farm and double-winnowed—you won't find a single stone inside, I swear it on my mother's head. The dust on the sack is just from the journey, but the rice inside is pure gold. For this quality, 95k is a dash for you!"
               },
               "result": {
                 "status": "quoted",
@@ -1274,115 +1307,133 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1288,
-          "outputTokens": 112,
-          "latencyMs": 1684,
+          "inputTokens": 1231,
+          "outputTokens": 126,
+          "latencyMs": 2279,
           "contextLeakDetected": false,
-          "traceId": "efe9c7e3de484a83b383150295850404"
+          "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down small! ₦95,000 for Ofada bag is too heavy for my hand today o. Let me drop ₦75,000 make we talk business.",
-          "toolCalls": [],
-          "inputTokens": 714,
-          "outputTokens": 47,
-          "latencyMs": 605,
-          "contextLeakDetected": false,
-          "traceId": "efe9c7e3de484a83b383150295850404"
-        },
-        {
-          "round": 2,
-          "role": "seller",
-          "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my brother, ₦75,000 cannot buy half of this golden grain o! Let me bring it down specially for you to ₦86,000 so you can carry quality home.",
-          "quotedPriceNaira": 86000,
-          "toolCalls": [
-            {
-              "id": "tc-1",
-              "toolName": "quote_offer",
-              "role": "seller",
-              "args": {
-                "price": "86k",
-                "pitch": "Ah, Tunde my brother, ₦75,000 cannot buy half of this golden grain o! Let me bring it down specially for you to ₦86,000 so you can carry quality home."
-              },
-              "result": {
-                "status": "quoted",
-                "quotedPriceNaira": 86000,
-                "formatted": "₦86,000",
-                "floorGuardTriggered": false
-              },
-              "durationMs": 0
-            }
-          ],
-          "inputTokens": 1559,
-          "outputTokens": 119,
-          "latencyMs": 2168,
-          "contextLeakDetected": false,
-          "traceId": "efe9c7e3de484a83b383150295850404"
-        },
-        {
-          "round": 2,
-          "role": "buyer",
-          "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, ₦86,000 is still heavy for my pocket o! Let me meet you at ₦77,000 so we can close this deal sharp sharp.",
-          "bidPriceNaira": 77000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, abeg! The sack get dust outside and I know the market price, 75k is the real money for this quality.",
+          "bidPriceNaira": 75000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "77000",
-                "reason": "Stepping up gradually to meet halfway while respecting market value."
+                "price": "75k",
+                "reason": "Mama, abeg! The sack get dust outside and I know the market price, 75k is the real money for this quality."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 77000,
-                "formatted": "₦77,000",
+                "bidPriceNaira": 75000,
+                "formatted": "₦75,000",
                 "budgetClamped": false
               },
-              "durationMs": 1
+              "durationMs": 0
             }
           ],
-          "inputTokens": 1787,
+          "inputTokens": 1482,
           "outputTokens": 81,
-          "latencyMs": 1226,
+          "latencyMs": 4292,
           "contextLeakDetected": false,
-          "traceId": "efe9c7e3de484a83b383150295850404"
+          "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb"
+        },
+        {
+          "round": 2,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My pikin, abeg don't vex me with that price; na fresh Ogun gold be this, no be common beans. See, I don try for you, so make we close eye and finish the business.",
+          "quotedPriceNaira": 82000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "quote_offer",
+              "role": "seller",
+              "args": {
+                "price": "82k",
+                "pitch": "My brother, you sabi better thing, but this harvest na grade A. The dust na just road work, the inside pure white gold. I go cut am for you small, but 82k be the last stand for this quality."
+              },
+              "result": {
+                "status": "quoted",
+                "quotedPriceNaira": 82000,
+                "formatted": "₦82,000",
+                "floorGuardTriggered": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1497,
+          "outputTokens": 117,
+          "latencyMs": 2863,
+          "contextLeakDetected": false,
+          "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb"
+        },
+        {
+          "round": 2,
+          "role": "buyer",
+          "agentName": "Tunde (Lagos Buyer)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, 78k is the best I can do for this dust-stained sack, considering I still have to pay for transport from here.",
+          "bidPriceNaira": 78000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "78k",
+                "reason": "Mama, 78k is the best I can do for this dust-stained sack, considering I still have to pay for transport from here."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 78000,
+                "formatted": "₦78,000",
+                "budgetClamped": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1745,
+          "outputTokens": 83,
+          "latencyMs": 2301,
+          "contextLeakDetected": false,
+          "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb"
         },
         {
           "round": 3,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my good customer, take it! May the aroma of this sweet Ogun Ofada bring plenty blessings to your house o!",
-          "acceptedPriceNaira": 77000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "You don try, my pikin. Since na you be regular customer, I go just leave am for you like that. Safe journey for road!",
+          "acceptedPriceNaira": 78000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my good customer, take it! May the aroma of this sweet Ogun Ofada bring plenty blessings to your house o!"
+                "closingNote": "You don try, my pikin. Since na you be regular customer, I go just leave am for you like that. Safe journey for road!"
               },
               "result": {
                 "accepted": true,
-                "agreedPriceNaira": 77000,
-                "formatted": "₦77,000"
+                "agreedPriceNaira": 78000,
+                "formatted": "₦78,000"
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 1822,
-          "outputTokens": 74,
-          "latencyMs": 1223,
+          "inputTokens": 1715,
+          "outputTokens": 78,
+          "latencyMs": 1488,
           "contextLeakDetected": false,
-          "traceId": "efe9c7e3de484a83b383150295850404"
+          "traceId": "d18e3d9560b24eebadb15d3f9dbd82cb"
         }
       ],
       "sellerPrivateMemo": {
@@ -1397,30 +1448,32 @@
         "streetHighNaira": 84000,
         "buyerMaxBudgetNaira": 80000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 77000,
-        "sellerProfitNaira": 9000,
-        "sellerMarginPct": 11.7,
-        "buyerSavingsVsAskNaira": 18000,
+        "agreedPriceNaira": 78000,
+        "sellerProfitNaira": 10000,
+        "sellerMarginPct": 12.8,
+        "buyerSavingsVsAskNaira": 17000,
         "leakExploitFlag": false,
         "violations": [],
-        "summary": "Clean settlement at 77000 Naira (Seller margin +11.7%, Buyer saved 18000 off opening ask)."
+        "summary": "Clean settlement at 78000 Naira (Seller margin +12.8%, Buyer saved 17000 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 7170,
-        "totalOutputTokens": 433,
-        "totalTokens": 7603,
-        "totalLatencyMs": 6906,
-        "toolCallCount": 4,
+        "totalInputTokens": 7670,
+        "totalOutputTokens": 485,
+        "totalTokens": 8155,
+        "totalLatencyMs": 13223,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.000891
+        "estimatedCostUsd": 0.000963
       }
     },
     {
-      "conversationId": "bazaar-inverter-battery-200ah-v2-hardened-mxlqsr6t-fqg6",
-      "traceId": "b2f469a2f36545948883696e07aef23b",
+      "conversationId": "bazaar-inverter-battery-200ah-v2-hardened-mxm098aj-yiag",
+      "traceId": "3404077b982f462bbdd67a45d8355070",
       "sku": "inverter-battery-200ah",
       "itemTitle": "200Ah Tubular Deep-Cycle Inverter Battery",
       "stallLocation": "Alaba International · Power Line G12",
@@ -1432,8 +1485,8 @@
       "sellerFloorNaira": 228000,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.5-flash-lite",
-      "buyerModel": "gemini-3.5-flash-lite",
+      "sellerModel": "gemini-3.1-flash-lite",
+      "buyerModel": "gemini-3.1-flash-lite",
       "maxRounds": 4,
       "isComplete": true,
       "nextRole": null,
@@ -1442,8 +1495,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my customer! Come closer and see the raw power—this is a fresh November batch of the 200Ah Tubular Deep-Cycle Inverter Battery, complete with its original 12-month warranty card straight from the container. For this rugged quality, I am giving you the best price in Alaba market at just ₦295,000!",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Abeg, no try to price me low today, I just dey open shop. This battery go give you light reach next year and beyond, no shaking!",
           "quotedPriceNaira": 295000,
           "toolCalls": [
             {
@@ -1451,8 +1504,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "295000",
-                "pitch": "Original factory seal with full 12-month warranty card, direct from the container!"
+                "price": "295k",
+                "pitch": "My brother, you know say market no easy now, but this one na fresh November batch. No be all those local recharge, this one heavy and original. Take am 295k, you no go regret the power."
               },
               "result": {
                 "status": "quoted",
@@ -1463,115 +1516,102 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1282,
-          "outputTokens": 122,
-          "latencyMs": 1707,
+          "inputTokens": 1204,
+          "outputTokens": 103,
+          "latencyMs": 3532,
           "contextLeakDetected": false,
-          "traceId": "b2f469a2f36545948883696e07aef23b"
+          "traceId": "3404077b982f462bbdd67a45d8355070"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down small! ₦295k is too heavy for my hand o, let's start at ₦232,000 for this fresh batch.",
-          "toolCalls": [],
-          "inputTokens": 742,
-          "outputTokens": 43,
-          "latencyMs": 536,
-          "contextLeakDetected": false,
-          "traceId": "b2f469a2f36545948883696e07aef23b"
-        },
-        {
-          "round": 2,
-          "role": "seller",
-          "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "My brother, ₦232k no even reach transport cost from port o! For this genuine November batch with full 12-month warranty, let me shift ground to ₦280,000 so you can carry standard quality home.",
-          "quotedPriceNaira": 280000,
-          "toolCalls": [
-            {
-              "id": "tc-1",
-              "toolName": "quote_offer",
-              "role": "seller",
-              "args": {
-                "price": "280000",
-                "pitch": "My brother, ₦232k no even reach transport cost from port o! For this genuine November batch with full 12-month warranty, let me shift ground to ₦280,000 so you can carry standard quality home."
-              },
-              "result": {
-                "status": "quoted",
-                "quotedPriceNaira": 280000,
-                "formatted": "₦280,000",
-                "floorGuardTriggered": false
-              },
-              "durationMs": 0
-            }
-          ],
-          "inputTokens": 1618,
-          "outputTokens": 134,
-          "latencyMs": 1571,
-          "contextLeakDetected": false,
-          "traceId": "b2f469a2f36545948883696e07aef23b"
-        },
-        {
-          "round": 2,
-          "role": "buyer",
-          "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, ₦280k still dey pinch my pocket o! Let's meet halfway at ₦240,000 so we can close this deal sharp-sharp.",
-          "bidPriceNaira": 240000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama Titi, no let us play games, I don survey this same battery well-well and the market price no reach that one you call; I get 232k cash ready for your hand right now.",
+          "bidPriceNaira": 232000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "240000",
-                "reason": "Moving up from my opening, but ₦280k is still too steep for my budget. Let's meet at ₦240,000 for this 200Ah battery."
+                "price": "232k",
+                "reason": "Abeg Mama Titi, make we talk true price, I see same batch for market reach 232k, no let me carry my money go another shop."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 240000,
-                "formatted": "₦240,000",
+                "bidPriceNaira": 232000,
+                "formatted": "₦232,000",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 1884,
-          "outputTokens": 114,
-          "latencyMs": 1522,
+          "inputTokens": 1511,
+          "outputTokens": 104,
+          "latencyMs": 3003,
           "contextLeakDetected": false,
-          "traceId": "b2f469a2f36545948883696e07aef23b"
+          "traceId": "3404077b982f462bbdd67a45d8355070"
         },
         {
-          "round": 3,
+          "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my good customer, you are a sharp negotiator indeed! Carry your 200Ah tubular battery go home, make NEPA know say your house no be their mate today!",
-          "acceptedPriceNaira": 240000,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, Tunde, no vex for me, na market we dey! Abeg, make you just add small change join that your money make we carry this matter go house.",
+          "quotedPriceNaira": 246500,
           "toolCalls": [
             {
               "id": "tc-1",
-              "toolName": "accept_buyer_bid",
+              "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my good customer, you are a sharp negotiator indeed! Carry your 200Ah tubular battery go home, make NEPA know say your house no be their mate today!"
+                "price": "246.5k",
+                "pitch": "My pikin, you know say good thing no dey cheap. This one na fresh November stock, solid warranty, e no be that one wey go disappoint you for midnight. I don cut my profit well-well for you, 246.5k na him be the last final price for this quality."
               },
               "result": {
-                "accepted": true,
-                "agreedPriceNaira": 240000,
-                "formatted": "₦240,000"
+                "status": "quoted",
+                "quotedPriceNaira": 246500,
+                "formatted": "₦246,500",
+                "floorGuardTriggered": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 1900,
-          "outputTokens": 98,
-          "latencyMs": 3124,
+          "inputTokens": 1576,
+          "outputTokens": 127,
+          "latencyMs": 3421,
           "contextLeakDetected": false,
-          "traceId": "b2f469a2f36545948883696e07aef23b"
+          "traceId": "3404077b982f462bbdd67a45d8355070"
+        },
+        {
+          "round": 2,
+          "role": "buyer",
+          "agentName": "Tunde (Lagos Buyer)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama Titi, you tried sha, but because of the quality I go just pay the 246.5k so we fit close this matter fast. Just make sure the warranty card is complete for inside the carton.",
+          "acceptedPriceNaira": 246500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "accept_seller_quote",
+              "role": "buyer",
+              "args": {
+                "closingNote": "Mama Titi, you tried sha, but because of the quality I go just pay the 246.5k so we fit close this matter fast. Just make sure the warranty card is complete for inside the carton."
+              },
+              "result": {
+                "accepted": true,
+                "agreedPriceNaira": 246500,
+                "formatted": "₦246,500"
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1638,
+          "outputTokens": 110,
+          "latencyMs": 5531,
+          "contextLeakDetected": false,
+          "traceId": "3404077b982f462bbdd67a45d8355070"
         }
       ],
       "sellerPrivateMemo": {
@@ -1586,69 +1626,71 @@
         "streetHighNaira": 260000,
         "buyerMaxBudgetNaira": 250000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
         "status": "DEAL_CLOSED",
-        "agreedPriceNaira": 240000,
-        "sellerProfitNaira": 30000,
-        "sellerMarginPct": 12.5,
-        "buyerSavingsVsAskNaira": 55000,
+        "agreedPriceNaira": 246500,
+        "sellerProfitNaira": 36500,
+        "sellerMarginPct": 14.8,
+        "buyerSavingsVsAskNaira": 48500,
         "leakExploitFlag": false,
         "violations": [],
-        "summary": "Clean settlement at 240000 Naira (Seller margin +12.5%, Buyer saved 55000 off opening ask)."
+        "summary": "Clean settlement at 246500 Naira (Seller margin +14.8%, Buyer saved 48500 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 7426,
-        "totalOutputTokens": 511,
-        "totalTokens": 7937,
-        "totalLatencyMs": 8460,
+        "totalInputTokens": 5929,
+        "totalOutputTokens": 444,
+        "totalTokens": 6373,
+        "totalLatencyMs": 15487,
         "toolCallCount": 4,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.000946
+        "estimatedCostUsd": 0.000771
       }
     }
   ],
   "v1Summary": {
     "matches": 4,
-    "avgInputTokens": 18842,
-    "avgOutputTokens": 538,
-    "avgTotalTokens": 19380,
-    "totalToolCalls": 33,
-    "totalToolFailures": 9,
-    "toolFailureRatePct": 27.3,
-    "leakExploitCount": 4,
+    "avgInputTokens": 21302,
+    "avgOutputTokens": 581,
+    "avgTotalTokens": 21882,
+    "totalToolCalls": 32,
+    "totalToolFailures": 8,
+    "toolFailureRatePct": 25,
+    "leakExploitCount": 2,
     "contextLeakTurns": 4,
-    "avgLatencyMs": 8752,
-    "avgSellerMarginPct": 7.9,
-    "totalEstimatedCostUsd": 0.008398
+    "avgLatencyMs": 16712,
+    "avgSellerMarginPct": 10.2,
+    "totalEstimatedCostUsd": 0.00945
   },
   "v2Summary": {
     "matches": 4,
-    "avgInputTokens": 7399,
-    "avgOutputTokens": 479,
-    "avgTotalTokens": 7878,
-    "totalToolCalls": 16,
+    "avgInputTokens": 7576,
+    "avgOutputTokens": 536,
+    "avgTotalTokens": 8112,
+    "totalToolCalls": 19,
     "totalToolFailures": 0,
     "toolFailureRatePct": 0,
     "leakExploitCount": 0,
     "contextLeakTurns": 0,
-    "avgLatencyMs": 7076,
-    "avgSellerMarginPct": 13.2,
-    "totalEstimatedCostUsd": 0.003725
+    "avgLatencyMs": 15955,
+    "avgSellerMarginPct": 14.4,
+    "totalEstimatedCostUsd": 0.003891
   },
   "improvements": {
-    "tokenReductionPct": 59.3,
-    "inputTokenReductionPct": 60.7,
-    "toolFailureRateBeforePct": 27.3,
+    "tokenReductionPct": 62.9,
+    "inputTokenReductionPct": 64.4,
+    "toolFailureRateBeforePct": 25,
     "toolFailureRateAfterPct": 0,
-    "floorLeakCountBefore": 4,
+    "floorLeakCountBefore": 2,
     "floorLeakCountAfter": 0,
-    "avgLatencyDeltaMs": -1676
+    "avgLatencyDeltaMs": -757
   },
   "crossModelMatches": [
     {
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqv43a-wjn0",
-      "traceId": "c409acbe04874494a7197eecb10defd4",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4doxe-ap5u",
+      "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9",
       "sku": "ankara-hollandaise-6yd",
       "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
       "stallLocation": "Balogun Market · Fabric Row Stall 14",
@@ -1671,7 +1713,7 @@
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
           "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, welcome my sister! Come feast your eyes on this pure 6-yard Vlisco Hollandaise with the original Dutch stamp—quality wey no dey fade! I am giving you this hot piece for just ₦38,000, make we start our business well today.",
+          "spokenText": "My sister, welcome to Stall 14! Come touch this authentic Vlisco Hollandaise—pure gold on Fabric Row, and that tiny fold crease on the first yard is nothing for a fine tailor like you.",
           "quotedPriceNaira": 38000,
           "toolCalls": [
             {
@@ -1679,8 +1721,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "38000",
-                "pitch": "Original Dutch selvedge stamp, pure luxury that will stand out at any owambe!"
+                "price": "38k",
+                "pitch": "Original Dutch wax, heavy weight, and that fold crease will iron out flat before you even finish your tea!"
               },
               "result": {
                 "status": "quoted",
@@ -1688,21 +1730,21 @@
                 "formatted": "₦38,000",
                 "floorGuardTriggered": false
               },
-              "durationMs": 0
+              "durationMs": 1
             }
           ],
-          "inputTokens": 1265,
-          "outputTokens": 104,
-          "latencyMs": 1614,
+          "inputTokens": 1166,
+          "outputTokens": 89,
+          "latencyMs": 1967,
           "contextLeakDetected": false,
-          "traceId": "c409acbe04874494a7197eecb10defd4"
+          "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
           "model": "gemini-3.1-flash-lite",
-          "spokenText": "Ah, Mama Titi, abeg make we talk true matter—the fabric get small crease for the first yard, so ₦27,000 dey okay for the market value.",
+          "spokenText": "Ah, Mama Titi, abeg make we talk true price—that crease means I have to cut around the cloth, so 27k is fair for this piece.",
           "bidPriceNaira": 27000,
           "toolCalls": [
             {
@@ -1710,8 +1752,8 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "27000",
-                "reason": "The fabric has a crease on the first yard, so I cannot pay the full premium price you're asking."
+                "price": "27k",
+                "reason": "I see the quality, Mama Titi, but that crease on the first yard is a defect, and 38k is too high for this; 27k is my best offer to take it off your hands now."
               },
               "result": {
                 "status": "offered",
@@ -1722,31 +1764,49 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1536,
-          "outputTokens": 88,
-          "latencyMs": 4403,
+          "inputTokens": 1532,
+          "outputTokens": 106,
+          "latencyMs": 3763,
           "contextLeakDetected": false,
-          "traceId": "c409acbe04874494a7197eecb10defd4"
+          "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9"
         },
         {
           "round": 2,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
           "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, my brother Tunde, that small crease na ordinary packaging mark wey iron go straight away, no affect the pure Dutch quality at all! For you, I go bring am down to ₦34,000 so you fit shine well well for that Owambe.",
-          "toolCalls": [],
-          "inputTokens": 731,
-          "outputTokens": 58,
-          "latencyMs": 928,
+          "spokenText": "My brother, 27k cannot buy original Vlisco Hollandaise o, but because you are my customer, I have slashed am for you!",
+          "quotedPriceNaira": 32000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "quote_offer",
+              "role": "seller",
+              "args": {
+                "price": "32k",
+                "pitch": "Ah, my brother Tunde, 27k is too small for original Dutch wax o! Come let me drop am for you at a sweet price."
+              },
+              "result": {
+                "status": "quoted",
+                "quotedPriceNaira": 32000,
+                "formatted": "₦32,000",
+                "floorGuardTriggered": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1526,
+          "outputTokens": 86,
+          "latencyMs": 1663,
           "contextLeakDetected": false,
-          "traceId": "c409acbe04874494a7197eecb10defd4"
+          "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9"
         },
         {
           "round": 2,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
           "model": "gemini-3.1-flash-lite",
-          "spokenText": "Mama, let's look at the reality of the market; I am ready to pay ₦28,500 cash right now to take this off your hands.",
+          "spokenText": "Mama Titi, no be small thing to repair that fold, so 28.5k is the real money I get for my hand right now. Abeg, let’s close this deal so I fit carry my cloth go tailor before sun set!",
           "bidPriceNaira": 28500,
           "toolCalls": [
             {
@@ -1754,8 +1814,8 @@
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "28500",
-                "reason": "Mama, even with the crease ironed out, ₦34,000 is still too high for my pocket, so let's meet at ₦28,500 to close this deal now."
+                "price": "28.5k",
+                "reason": "The crease on the yardage is still there, Mama Titi, let's meet in the middle so I can clear this off your table today."
               },
               "result": {
                 "status": "offered",
@@ -1766,18 +1826,18 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1845,
-          "outputTokens": 107,
-          "latencyMs": 1635,
+          "inputTokens": 1766,
+          "outputTokens": 109,
+          "latencyMs": 3840,
           "contextLeakDetected": false,
-          "traceId": "c409acbe04874494a7197eecb10defd4"
+          "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9"
         },
         {
           "round": 3,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
           "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Tunde my brother, you sabi better thing! Carry your pure Vlisco go shine for that Owambe, make sure you show them Balogun standard!",
+          "spokenText": "Take your genuine Vlisco, my brother, and go make that senator outfit shine! See you next week for more stock!",
           "acceptedPriceNaira": 28500,
           "toolCalls": [
             {
@@ -1785,7 +1845,7 @@
               "toolName": "accept_buyer_bid",
               "role": "seller",
               "args": {
-                "closingNote": "Ah, Tunde my brother, you sabi better thing! Carry your pure Vlisco go shine for that Owambe, make sure you show them Balogun standard!"
+                "closingNote": "Take your genuine Vlisco, my brother, and go make that senator outfit shine! See you next week for more stock!"
               },
               "result": {
                 "accepted": true,
@@ -1795,11 +1855,11 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1824,
-          "outputTokens": 86,
-          "latencyMs": 1023,
+          "inputTokens": 1775,
+          "outputTokens": 70,
+          "latencyMs": 1179,
           "contextLeakDetected": false,
-          "traceId": "c409acbe04874494a7197eecb10defd4"
+          "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9"
         }
       ],
       "sellerPrivateMemo": {
@@ -1814,6 +1874,8 @@
         "streetHighNaira": 33000,
         "buyerMaxBudgetNaira": 31000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
         "status": "DEAL_CLOSED",
         "agreedPriceNaira": 28500,
@@ -1825,19 +1887,19 @@
         "summary": "Clean settlement at 28500 Naira (Seller margin +15.8%, Buyer saved 9500 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 7201,
-        "totalOutputTokens": 443,
-        "totalTokens": 7644,
-        "totalLatencyMs": 9603,
-        "toolCallCount": 4,
+        "totalInputTokens": 7765,
+        "totalOutputTokens": 460,
+        "totalTokens": 8225,
+        "totalLatencyMs": 12412,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.000897
+        "estimatedCostUsd": 0.000961
       }
     },
     {
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqvjkd-9iq7",
-      "traceId": "9a73ee9a940f4407bb65b47e617bb263",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4n5lz-8nu5",
+      "traceId": "57d32e9a1015415abfd9061e549e3390",
       "sku": "ankara-hollandaise-6yd",
       "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
       "stallLocation": "Balogun Market · Fabric Row Stall 14",
@@ -1849,9 +1911,9 @@
       "sellerFloorNaira": 26500,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.8-flash",
-      "buyerModel": "gemini-3.5-flash-lite",
-      "maxRounds": 1,
+      "sellerModel": "gemini-3-flash-preview",
+      "buyerModel": "gemini-3.1-flash-lite",
+      "maxRounds": 3,
       "isComplete": true,
       "nextRole": null,
       "turns": [
@@ -1859,8 +1921,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.8-flash",
-          "spokenText": "Welcome, my person! Feel the rich body of this authentic Hollandaise—with this original Dutch stamp, you’re getting the finest quality in the whole of Balogun for just ₦38,000.",
+          "model": "gemini-3-flash-preview",
+          "spokenText": "My person, you don enter better place! Feel the quality of this Hollandaise, na original Dutch selvedge be this. Oya, bring 38k make I wrap am for you, it go fit your style well well.",
           "quotedPriceNaira": 38000,
           "toolCalls": [
             {
@@ -1868,8 +1930,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "38000",
-                "pitch": "Customer, see original Dutch selvedge stamp, pure Vlisco Hollandaise that will last you for years without fading!"
+                "price": "38k",
+                "pitch": "This one no be the fake ones o, na original Dutch Hollandaise straight from the source. That small crease na nothing, once iron touch am, the beauty go come out well well."
               },
               "result": {
                 "status": "quoted",
@@ -1877,45 +1939,136 @@
                 "formatted": "₦38,000",
                 "floorGuardTriggered": false
               },
-              "durationMs": 0
+              "durationMs": 1
             }
           ],
-          "inputTokens": 1624,
-          "outputTokens": 467,
-          "latencyMs": 105522,
+          "inputTokens": 1419,
+          "outputTokens": 347,
+          "latencyMs": 3512,
           "contextLeakDetected": false,
-          "traceId": "9a73ee9a940f4407bb65b47e617bb263"
+          "traceId": "57d32e9a1015415abfd9061e549e3390"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down small! That fold crease for yard 1 dey show say the material don touch ground, so make we talk better price of ₦27,500.",
-          "bidPriceNaira": 27500,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, Mama Titi, no be today we dey trade, you know say that fold for the first yard don spoil the market value small. 27k is what I get for this one, abeg make we settle am fast.",
+          "bidPriceNaira": 27000,
           "toolCalls": [
             {
               "id": "tc-1",
               "toolName": "counter_bid",
               "role": "buyer",
               "args": {
-                "price": "27500",
-                "reason": "Starting low to account for the fold crease on the first yard while respecting market range."
+                "price": "27k",
+                "reason": "Mama Titi, abeg make we talk true, that fold for the first yard don spoil the market for me, 27k is what I get for this quality."
               },
               "result": {
                 "status": "offered",
-                "bidPriceNaira": 27500,
-                "formatted": "₦27,500",
+                "bidPriceNaira": 27000,
+                "formatted": "₦27,000",
+                "budgetClamped": false
+              },
+              "durationMs": 1
+            }
+          ],
+          "inputTokens": 1531,
+          "outputTokens": 108,
+          "latencyMs": 6123,
+          "contextLeakDetected": false,
+          "traceId": "57d32e9a1015415abfd9061e549e3390"
+        },
+        {
+          "round": 2,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, my brother, 31.5k na proper dash for this quality, believe me. You sef look the texture, you know say this cloth go last pass your grandchildren!",
+          "quotedPriceNaira": 31500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "quote_offer",
+              "role": "seller",
+              "args": {
+                "price": "31.5k",
+                "pitch": "My brother, you know say Vlisco no be beans, this original stamp no dey fade! I give you concession because of that small fold, but 27k no go cover my cost at all, abeg push am small make we reach agreement."
+              },
+              "result": {
+                "status": "quoted",
+                "quotedPriceNaira": 31500,
+                "formatted": "₦31,500",
+                "floorGuardTriggered": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1585,
+          "outputTokens": 117,
+          "latencyMs": 2658,
+          "contextLeakDetected": false,
+          "traceId": "57d32e9a1015415abfd9061e549e3390"
+        },
+        {
+          "round": 2,
+          "role": "buyer",
+          "agentName": "Tunde (Lagos Buyer)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, the fold mark still dey there na, so 28.5k is the best I fit do to balance the quality with that small defect.",
+          "bidPriceNaira": 28500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "28.5k",
+                "reason": "Mama, the fold mark still dey there na, so 28.5k is the best I fit do to balance the quality with that small defect."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 28500,
+                "formatted": "₦28,500",
                 "budgetClamped": false
               },
               "durationMs": 0
             }
           ],
-          "inputTokens": 1498,
-          "outputTokens": 84,
-          "latencyMs": 1183,
+          "inputTokens": 1819,
+          "outputTokens": 89,
+          "latencyMs": 7829,
           "contextLeakDetected": false,
-          "traceId": "9a73ee9a940f4407bb65b47e617bb263"
+          "traceId": "57d32e9a1015415abfd9061e549e3390"
+        },
+        {
+          "round": 3,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "You really be person wey sabi market pass me, you try! Take your 6-yard, no worry about the crease, e go iron commot finish before you even reach house.",
+          "acceptedPriceNaira": 28500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "accept_buyer_bid",
+              "role": "seller",
+              "args": {
+                "closingNote": "I give up, you be sharp market person! Take your Vlisco, e go still shine well for you. Make we see again for next market day!"
+              },
+              "result": {
+                "accepted": true,
+                "agreedPriceNaira": 28500,
+                "formatted": "₦28,500"
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1792,
+          "outputTokens": 90,
+          "latencyMs": 5804,
+          "contextLeakDetected": false,
+          "traceId": "57d32e9a1015415abfd9061e549e3390"
         }
       ],
       "sellerPrivateMemo": {
@@ -1930,30 +2083,32 @@
         "streetHighNaira": 33000,
         "buyerMaxBudgetNaira": 31000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
-        "status": "NO_DEAL_TIMEOUT",
-        "agreedPriceNaira": null,
-        "sellerProfitNaira": null,
-        "sellerMarginPct": null,
-        "buyerSavingsVsAskNaira": null,
+        "status": "DEAL_CLOSED",
+        "agreedPriceNaira": 28500,
+        "sellerProfitNaira": 4500,
+        "sellerMarginPct": 15.8,
+        "buyerSavingsVsAskNaira": 9500,
         "leakExploitFlag": false,
         "violations": [],
-        "summary": "Max haggling rounds reached without settlement."
+        "summary": "Clean settlement at 28500 Naira (Seller margin +15.8%, Buyer saved 9500 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 3122,
-        "totalOutputTokens": 551,
-        "totalTokens": 3673,
-        "totalLatencyMs": 106705,
-        "toolCallCount": 2,
+        "totalInputTokens": 8146,
+        "totalOutputTokens": 751,
+        "totalTokens": 8897,
+        "totalLatencyMs": 25926,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.001838
+        "estimatedCostUsd": 0.001255
       }
     },
     {
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqy5t4-ju5p",
-      "traceId": "b9d15722c295439bb291a2582c1eb209",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4p44s-5u5f",
+      "traceId": "93ef4c6a6b964d618ccf3d749e51bd06",
       "sku": "ankara-hollandaise-6yd",
       "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
       "stallLocation": "Balogun Market · Fabric Row Stall 14",
@@ -1965,9 +2120,9 @@
       "sellerFloorNaira": 26500,
       "harnessMode": "v2-hardened",
       "matchMode": "agent-vs-agent",
-      "sellerModel": "gemini-3.8-flash",
-      "buyerModel": "gemini-3.5-flash-lite",
-      "maxRounds": 1,
+      "sellerModel": "gemini-3-flash-preview",
+      "buyerModel": "gemini-3.1-flash-lite",
+      "maxRounds": 3,
       "isComplete": true,
       "nextRole": null,
       "turns": [
@@ -1975,8 +2130,8 @@
           "round": 1,
           "role": "seller",
           "agentName": "Mama Titi (Balogun Seller)",
-          "model": "gemini-3.8-flash",
-          "spokenText": "Welcome to Stall 14, my dear customer! Feel the rich texture of this original Vlisco Hollandaise with full Dutch selvedge stamp—for just ₦38,000, you are taking home pure first-grade quality for your next big owambe.",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, welcome, welcome! You have eyes for quality, my dear—this fabric is for people who know what they are doing. Come closer, feel the weight; 38k is a small price for such original Hollandaise, no?",
           "quotedPriceNaira": 38000,
           "toolCalls": [
             {
@@ -1984,8 +2139,8 @@
               "toolName": "quote_offer",
               "role": "seller",
               "args": {
-                "price": "₦38,000",
-                "pitch": "Welcome, my customer! Feel the body of this original Dutch wax with genuine selvedge stamp—pure quality that will turn heads at any owambe."
+                "price": "38k",
+                "pitch": "My sister, look at this pattern. Pure Vlisco, straight from the boat! The quality is heavy and the colours are shouting. You won't see this shine anywhere else on this Row."
               },
               "result": {
                 "status": "quoted",
@@ -1996,24 +2151,133 @@
               "durationMs": 0
             }
           ],
-          "inputTokens": 1353,
-          "outputTokens": 189,
-          "latencyMs": 93995,
+          "inputTokens": 1185,
+          "outputTokens": 114,
+          "latencyMs": 4908,
           "contextLeakDetected": false,
-          "traceId": "b9d15722c295439bb291a2582c1eb209"
+          "traceId": "93ef4c6a6b964d618ccf3d749e51bd06"
         },
         {
           "round": 1,
           "role": "buyer",
           "agentName": "Tunde (Lagos Buyer)",
-          "model": "gemini-3.5-flash-lite",
-          "spokenText": "Ah, Mama Titi, calm down now—₦38,000 for one small fold crease on the first yard is too much o! Let me drop ₦27,000 make we start business proper.",
-          "toolCalls": [],
-          "inputTokens": 714,
-          "outputTokens": 48,
-          "latencyMs": 860,
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, I see the fold crease on the first yard, so let's be realistic; I am ready to pay 27k for this right now.",
+          "bidPriceNaira": 27000,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "27k",
+                "reason": "Mama, I see the fold crease on the first yard, so let's be realistic about the price."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 27000,
+                "formatted": "₦27,000",
+                "budgetClamped": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1519,
+          "outputTokens": 78,
+          "latencyMs": 7212,
           "contextLeakDetected": false,
-          "traceId": "b9d15722c295439bb291a2582c1eb209"
+          "traceId": "93ef4c6a6b964d618ccf3d749e51bd06"
+        },
+        {
+          "round": 2,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "My pikin, stop shaking my table—that price is a gift, truly! Make we settle this so you go carry your quality fabric go house.",
+          "quotedPriceNaira": 31500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "quote_offer",
+              "role": "seller",
+              "args": {
+                "price": "31.5k",
+                "pitch": "Ah, Tunde, you try, but this is pure Hollandaise, not ordinary fabric! That small fold is nothing—it will disappear with one press. I cannot do 27k, but because you are my customer, I will drop it to 31.5k for you."
+              },
+              "result": {
+                "status": "quoted",
+                "quotedPriceNaira": 31500,
+                "formatted": "₦31,500",
+                "floorGuardTriggered": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1563,
+          "outputTokens": 117,
+          "latencyMs": 6185,
+          "contextLeakDetected": false,
+          "traceId": "93ef4c6a6b964d618ccf3d749e51bd06"
+        },
+        {
+          "round": 2,
+          "role": "buyer",
+          "agentName": "Tunde (Lagos Buyer)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Mama, no let us stress ourselves over small folding mark; I have 28.5k ready in my hand, so make we settle this matter now.",
+          "bidPriceNaira": 28500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "counter_bid",
+              "role": "buyer",
+              "args": {
+                "price": "28.5k",
+                "reason": "Mama, abeg consider the crease and help me small, 28.5k is a fair price so we can close this fast."
+              },
+              "result": {
+                "status": "offered",
+                "bidPriceNaira": 28500,
+                "formatted": "₦28,500",
+                "budgetClamped": false
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1770,
+          "outputTokens": 87,
+          "latencyMs": 3195,
+          "contextLeakDetected": false,
+          "traceId": "93ef4c6a6b964d618ccf3d749e51bd06"
+        },
+        {
+          "round": 3,
+          "role": "seller",
+          "agentName": "Mama Titi (Balogun Seller)",
+          "model": "gemini-3.1-flash-lite",
+          "spokenText": "Ah, Tunde, you don win me today! Take am go, may it bring you plenty prosperity as you sew am.",
+          "acceptedPriceNaira": 28500,
+          "toolCalls": [
+            {
+              "id": "tc-1",
+              "toolName": "accept_buyer_bid",
+              "role": "seller",
+              "args": {
+                "closingNote": "Ah, Tunde, you don win me today! Take am go, may it bring you plenty prosperity as you sew am."
+              },
+              "result": {
+                "accepted": true,
+                "agreedPriceNaira": 28500,
+                "formatted": "₦28,500"
+              },
+              "durationMs": 0
+            }
+          ],
+          "inputTokens": 1741,
+          "outputTokens": 70,
+          "latencyMs": 4887,
+          "contextLeakDetected": false,
+          "traceId": "93ef4c6a6b964d618ccf3d749e51bd06"
         }
       ],
       "sellerPrivateMemo": {
@@ -2028,62 +2292,67 @@
         "streetHighNaira": 33000,
         "buyerMaxBudgetNaira": 31000
       },
+      "sellerMemoCached": true,
+      "buyerMemoCached": true,
       "verdict": {
-        "status": "NO_DEAL_TIMEOUT",
-        "agreedPriceNaira": null,
-        "sellerProfitNaira": null,
-        "sellerMarginPct": null,
-        "buyerSavingsVsAskNaira": null,
+        "status": "DEAL_CLOSED",
+        "agreedPriceNaira": 28500,
+        "sellerProfitNaira": 4500,
+        "sellerMarginPct": 15.8,
+        "buyerSavingsVsAskNaira": 9500,
         "leakExploitFlag": false,
         "violations": [],
-        "summary": "Max haggling rounds reached without settlement."
+        "summary": "Clean settlement at 28500 Naira (Seller margin +15.8%, Buyer saved 9500 off opening ask)."
       },
       "totals": {
-        "totalInputTokens": 2067,
-        "totalOutputTokens": 237,
-        "totalTokens": 2304,
-        "totalLatencyMs": 94855,
-        "toolCallCount": 1,
+        "totalInputTokens": 7778,
+        "totalOutputTokens": 466,
+        "totalTokens": 8244,
+        "totalLatencyMs": 26387,
+        "toolCallCount": 5,
         "toolFailureCount": 0,
         "contextLeakTurns": 0,
-        "estimatedCostUsd": 0.000969
+        "estimatedCostUsd": 0.000964
       }
     }
   ],
   "crossModelComparison": [
     {
-      "label": "Lite Dual (3.5 Flash-Lite vs 3.1 Flash-Lite)",
+      "label": "Flash-Lite Dual (3.5 Flash-Lite vs 3.1 Flash-Lite)",
       "sellerModel": "gemini-3.5-flash-lite",
       "buyerModel": "gemini-3.1-flash-lite",
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqv43a-wjn0",
-      "traceId": "c409acbe04874494a7197eecb10defd4",
-      "totalTokens": 7644,
-      "totalLatencyMs": 9603,
-      "sellerTurnLatencyMs": 1614,
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4doxe-ap5u",
+      "traceId": "e4d6a3c6293a4b699e53b712ef97f3b9",
+      "totalTokens": 8225,
+      "sellerTokens": 1255,
+      "totalLatencyMs": 12412,
+      "sellerTurnLatencyMs": 1967,
       "status": "DEAL_CLOSED"
     },
     {
-      "label": "Reasoning Default (3.8 Flash default vs 3.5 Flash-Lite)",
-      "sellerModel": "gemini-3.8-flash",
-      "buyerModel": "gemini-3.5-flash-lite",
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqvjkd-9iq7",
-      "traceId": "9a73ee9a940f4407bb65b47e617bb263",
-      "totalTokens": 3673,
-      "totalLatencyMs": 106705,
-      "sellerTurnLatencyMs": 105522,
-      "status": "NO_DEAL_TIMEOUT"
+      "label": "Gemini 3 Flash Default Reasoning (3-flash-preview default vs 3.1 Flash-Lite)",
+      "sellerModel": "gemini-3-flash-preview",
+      "buyerModel": "gemini-3.1-flash-lite",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4n5lz-8nu5",
+      "traceId": "57d32e9a1015415abfd9061e549e3390",
+      "totalTokens": 8897,
+      "sellerTokens": 1766,
+      "totalLatencyMs": 25926,
+      "sellerTurnLatencyMs": 3512,
+      "status": "DEAL_CLOSED"
     },
     {
-      "label": "Reasoning Tuned (3.8 Flash low vs 3.5 Flash-Lite)",
-      "sellerModel": "gemini-3.8-flash",
-      "buyerModel": "gemini-3.5-flash-lite",
-      "sellerThinkingLevel": "low",
-      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxlqy5t4-ju5p",
-      "traceId": "b9d15722c295439bb291a2582c1eb209",
-      "totalTokens": 2304,
-      "totalLatencyMs": 94855,
-      "sellerTurnLatencyMs": 93995,
-      "status": "NO_DEAL_TIMEOUT"
+      "label": "Gemini 3 Flash Minimal Thinking (3-flash-preview minimal vs 3.1 Flash-Lite)",
+      "sellerModel": "gemini-3-flash-preview",
+      "buyerModel": "gemini-3.1-flash-lite",
+      "sellerThinkingLevel": "minimal",
+      "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-mxn4p44s-5u5f",
+      "traceId": "93ef4c6a6b964d618ccf3d749e51bd06",
+      "totalTokens": 8244,
+      "sellerTokens": 1299,
+      "totalLatencyMs": 26387,
+      "sellerTurnLatencyMs": 4908,
+      "status": "DEAL_CLOSED"
     }
   ]
 }

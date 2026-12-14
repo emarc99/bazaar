@@ -183,9 +183,10 @@ export function BenchmarkDrawer({ benchmark, onLoadMatch }: BenchmarkDrawerProps
                 <tr className="border-b border-[#e4dccf] text-[10px] uppercase text-[#5b6478]">
                   <th className="py-2 pr-3">Configuration</th>
                   <th className="py-2 pr-3">Seller / Buyer</th>
-                  <th className="py-2 pr-3">Seller Turn</th>
+                  <th className="py-2 pr-3">Seller R1</th>
                   <th className="py-2 pr-3">Total Match</th>
                   <th className="py-2 pr-3">Tokens</th>
+                  <th className="py-2 pr-3">Outcome</th>
                   <th className="py-2 text-right">Inspect</th>
                 </tr>
               </thead>
@@ -202,9 +203,13 @@ export function BenchmarkDrawer({ benchmark, onLoadMatch }: BenchmarkDrawerProps
                         {row.sellerThinkingLevel ? ` (${row.sellerThinkingLevel})` : ""} vs{" "}
                         {row.buyerModel}
                       </td>
-                      <td className="py-2 pr-3">{(row.sellerTurnLatencyMs / 1000).toFixed(2)}s</td>
+                      <td className="py-2 pr-3">
+                        {(row.sellerTurnLatencyMs / 1000).toFixed(2)}s
+                        {typeof row.sellerTokens === "number" ? ` · ${row.sellerTokens} tok` : ""}
+                      </td>
                       <td className="py-2 pr-3">{(row.totalLatencyMs / 1000).toFixed(2)}s</td>
                       <td className="py-2 pr-3">{row.totalTokens}</td>
+                      <td className="py-2 pr-3 text-[11px]">{row.status}</td>
                       <td className="py-2 text-right">
                         {full && (
                           <button

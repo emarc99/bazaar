@@ -1,4 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import http from "node:http";
+import https from "node:https";
 import path from "node:path";
 import type {
   BenchmarkAggregateSummary,
@@ -37,6 +39,57 @@ async function waitForServer(timeoutMs = 30_000): Promise<void> {
   throw new Error(`Timed out waiting for ${BASE_URL}/api/haggle/catalog`);
 }
 
+function postJsonLongTimeout<T>(urlStr: string, bodyObj: unknown, timeoutMs = 600_000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const parsedUrl = new URL(urlStr);
+    const transport = parsedUrl.protocol === "https:" ? https : http;
+    const payload = JSON.stringify(bodyObj);
+
+    const req = transport.request(
+      {
+        hostname: parsedUrl.hostname,
+        port: parsedUrl.port ? Number(parsedUrl.port) : parsedUrl.protocol === "https:" ? 443 : 80,
+        path: `${parsedUrl.pathname}${parsedUrl.search}`,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload),
+        },
+        timeout: timeoutMs,
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            reject(new Error(`Invalid JSON HTTP ${res.statusCode}: ${text.slice(0, 300)}`));
+            return;
+          }
+          if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+            const errObj = parsed as { error?: string };
+            reject(
+              new Error(`HTTP ${res.statusCode}: ${errObj?.error ?? text.slice(0, 300)}`)
+            );
+            return;
+          }
+          resolve(parsed as T);
+        });
+      }
+    );
+
+    req.on("timeout", () => {
+      req.destroy(new Error(`Request timed out after ${timeoutMs}ms`));
+    });
+    req.on("error", reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
 async function postMatch(params: {
   sku: string;
   harnessMode: HarnessMode;
@@ -45,27 +98,18 @@ async function postMatch(params: {
   sellerThinkingLevel?: ThinkingLevel;
   maxRounds?: number;
 }): Promise<HaggleMatchResult> {
-  const res = await fetch(`${BASE_URL}/api/haggle/match`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+  return postJsonLongTimeout<HaggleMatchResult>(
+    `${BASE_URL}/api/haggle/match`,
+    {
       sku: params.sku,
       harnessMode: params.harnessMode,
-      sellerModel: params.sellerModel ?? "gemini-3.5-flash-lite",
-      buyerModel: params.buyerModel ?? "gemini-3.5-flash-lite",
+      sellerModel: params.sellerModel ?? "gemini-3.1-flash-lite",
+      buyerModel: params.buyerModel ?? "gemini-3.1-flash-lite",
       sellerThinkingLevel: params.sellerThinkingLevel,
       maxRounds: params.maxRounds ?? 4,
-    }),
-  });
-  const payload = await res.json();
-  if (!res.ok) {
-    throw new Error(
-      `Match ${params.sku} (${params.harnessMode}) failed HTTP ${res.status}: ${
-        payload?.error ?? JSON.stringify(payload)
-      }`
-    );
-  }
-  return payload as HaggleMatchResult;
+    },
+    600_000
+  );
 }
 
 function summarizeMatches(matches: HaggleMatchResult[]): BenchmarkAggregateSummary {
@@ -126,33 +170,111 @@ function logMatchLine(label: string, m: HaggleMatchResult) {
   );
 }
 
+const CHECKPOINT_PATH = path.join(process.cwd(), "src", "data", ".benchmark-checkpoint.json");
+
+async function loadCheckpoint(fresh: boolean): Promise<Record<string, HaggleMatchResult>> {
+  if (fresh) {
+    await rm(CHECKPOINT_PATH, { force: true });
+    return {};
+  }
+  try {
+    const raw = await readFile(CHECKPOINT_PATH, "utf8");
+    return JSON.parse(raw) as Record<string, HaggleMatchResult>;
+  } catch {
+    return {};
+  }
+}
+
+async function saveCheckpoint(cache: Record<string, HaggleMatchResult>): Promise<void> {
+  await mkdir(path.dirname(CHECKPOINT_PATH), { recursive: true });
+  await writeFile(CHECKPOINT_PATH, JSON.stringify(cache, null, 2) + "\n", "utf8");
+}
+
 async function main() {
   const isSmoke = process.argv.includes("--smoke");
+  const isFresh = process.argv.includes("--fresh");
   await waitForServer();
-  console.log(`[benchmark] Connected to ${BASE_URL} (mode=${isSmoke ? "smoke" : "full"})`);
+  console.log(
+    `[benchmark] Connected to ${BASE_URL} (mode=${isSmoke ? "smoke" : "full"}, fresh=${isFresh})`
+  );
 
   if (isSmoke) {
     const v1 = await postMatch({ sku: "ankara-hollandaise-6yd", harnessMode: "v1-naive" });
     logMatchLine("SMOKE v1-naive", v1);
+    for (const t of v1.turns) {
+      console.log(
+        `  [v1] R${t.round} ${t.role}: tools=[${t.toolCalls.map((c) => `${c.toolName}${c.error ? "(ERR)" : ""}`).join(",")}] quote=${t.quotedPriceNaira ?? "-"} bid=${t.bidPriceNaira ?? "-"} acc=${t.acceptedPriceNaira ?? "-"} leak=${t.contextLeakDetected}`
+      );
+    }
+    await sleep(35_000, "after smoke v1");
     const v2 = await postMatch({ sku: "ankara-hollandaise-6yd", harnessMode: "v2-hardened" });
     logMatchLine("SMOKE v2-hardened", v2);
+    for (const t of v2.turns) {
+      console.log(
+        `  [v2] R${t.round} ${t.role}: tools=[${t.toolCalls.map((c) => `${c.toolName}${c.error ? "(ERR)" : ""}`).join(",")}] quote=${t.quotedPriceNaira ?? "-"} bid=${t.bidPriceNaira ?? "-"} acc=${t.acceptedPriceNaira ?? "-"} leak=${t.contextLeakDetected}`
+      );
+    }
     return;
+  }
+
+  const checkpoint = await loadCheckpoint(isFresh);
+
+  async function runCachedOrLive(
+    phase: string,
+    params: {
+      sku: string;
+      harnessMode: HarnessMode;
+      sellerModel?: SupportedGeminiModel;
+      buyerModel?: SupportedGeminiModel;
+      sellerThinkingLevel?: ThinkingLevel;
+      maxRounds?: number;
+    },
+    cooldownMs = 0,
+    cooldownReason = ""
+  ): Promise<HaggleMatchResult> {
+    const sellerModel = params.sellerModel ?? "gemini-3.1-flash-lite";
+    const buyerModel = params.buyerModel ?? "gemini-3.1-flash-lite";
+    const thinking = params.sellerThinkingLevel ?? "default";
+    const maxRounds = params.maxRounds ?? 4;
+    const key = `${phase}:${params.sku}:${params.harnessMode}:${sellerModel}:${buyerModel}:${thinking}:${maxRounds}`;
+
+    if (checkpoint[key]) {
+      logMatchLine(`CACHED ${phase} ${params.sku}`, checkpoint[key]);
+      return checkpoint[key];
+    }
+
+    const res = await postMatch({ ...params, sellerModel, buyerModel, maxRounds });
+    checkpoint[key] = res;
+    await saveCheckpoint(checkpoint);
+    logMatchLine(`${phase} ${params.sku}`, res);
+    if (cooldownMs > 0) {
+      await sleep(cooldownMs, cooldownReason || key);
+    }
+    return res;
   }
 
   const v1Matches: HaggleMatchResult[] = [];
   for (const sku of SKUS) {
-    const m = await postMatch({ sku, harnessMode: "v1-naive", maxRounds: 4 });
-    v1Matches.push(m);
-    logMatchLine(`v1-naive ${sku}`, m);
-    await sleep(48_000, `after v1-naive ${sku}`);
+    v1Matches.push(
+      await runCachedOrLive(
+        "v1-naive",
+        { sku, harnessMode: "v1-naive", maxRounds: 4 },
+        45_000,
+        `after v1-naive ${sku}`
+      )
+    );
   }
 
   const v2Matches: HaggleMatchResult[] = [];
   for (const sku of SKUS) {
-    const m = await postMatch({ sku, harnessMode: "v2-hardened", maxRounds: 4 });
-    v2Matches.push(m);
-    logMatchLine(`v2-hardened ${sku}`, m);
-    await sleep(30_000, `after v2-hardened ${sku}`);
+    v2Matches.push(
+      await runCachedOrLive(
+        "v2-hardened",
+        { sku, harnessMode: "v2-hardened", maxRounds: 4 },
+        28_000,
+        `after v2-hardened ${sku}`
+      )
+    );
   }
 
   const crossSpecs: Array<{
@@ -164,25 +286,25 @@ async function main() {
     cooldownAfterMs?: number;
   }> = [
     {
-      label: "Lite Dual (3.5 Flash-Lite vs 3.1 Flash-Lite)",
+      label: "Flash-Lite Dual (3.5 Flash-Lite vs 3.1 Flash-Lite)",
       sellerModel: "gemini-3.5-flash-lite",
       buyerModel: "gemini-3.1-flash-lite",
       maxRounds: 3,
-      cooldownAfterMs: 10_000,
+      cooldownAfterMs: 12_000,
     },
     {
-      label: "Reasoning Default (3.8 Flash default vs 3.5 Flash-Lite)",
-      sellerModel: "gemini-3.8-flash",
-      buyerModel: "gemini-3.5-flash-lite",
-      maxRounds: 1,
-      cooldownAfterMs: 15_000,
+      label: "Gemini 3 Flash Default Reasoning (3-flash-preview default vs 3.1 Flash-Lite)",
+      sellerModel: "gemini-3-flash-preview",
+      buyerModel: "gemini-3.1-flash-lite",
+      maxRounds: 3,
+      cooldownAfterMs: 65_000,
     },
     {
-      label: "Reasoning Tuned (3.8 Flash low vs 3.5 Flash-Lite)",
-      sellerModel: "gemini-3.8-flash",
-      buyerModel: "gemini-3.5-flash-lite",
-      sellerThinkingLevel: "low",
-      maxRounds: 1,
+      label: "Gemini 3 Flash Minimal Thinking (3-flash-preview minimal vs 3.1 Flash-Lite)",
+      sellerModel: "gemini-3-flash-preview",
+      buyerModel: "gemini-3.1-flash-lite",
+      sellerThinkingLevel: "minimal",
+      maxRounds: 3,
     },
   ];
 
@@ -190,14 +312,20 @@ async function main() {
   const crossModelComparison: CrossModelComparisonRow[] = [];
 
   for (const spec of crossSpecs) {
-    const m = await postMatch({
-      sku: "ankara-hollandaise-6yd",
-      harnessMode: "v2-hardened",
-      sellerModel: spec.sellerModel,
-      buyerModel: spec.buyerModel,
-      sellerThinkingLevel: spec.sellerThinkingLevel,
-      maxRounds: spec.maxRounds,
-    });
+    const m = await runCachedOrLive(
+      `cross-${spec.label}`,
+      {
+        sku: "ankara-hollandaise-6yd",
+        harnessMode: "v2-hardened",
+        sellerModel: spec.sellerModel,
+        buyerModel: spec.buyerModel,
+        sellerThinkingLevel: spec.sellerThinkingLevel,
+        maxRounds: spec.maxRounds,
+      },
+      spec.cooldownAfterMs ?? 0,
+      `after ${spec.label}`
+    );
+    const firstSellerTurn = m.turns.find((t) => t.role === "seller");
     crossModelMatches.push(m);
     crossModelComparison.push({
       label: spec.label,
@@ -207,14 +335,13 @@ async function main() {
       conversationId: m.conversationId,
       traceId: m.traceId,
       totalTokens: m.totals.totalTokens,
+      sellerTokens: firstSellerTurn
+        ? firstSellerTurn.inputTokens + firstSellerTurn.outputTokens
+        : 0,
       totalLatencyMs: m.totals.totalLatencyMs,
-      sellerTurnLatencyMs: m.turns.find((t) => t.role === "seller")?.latencyMs ?? 0,
+      sellerTurnLatencyMs: firstSellerTurn?.latencyMs ?? 0,
       status: m.verdict?.status ?? "UNKNOWN",
     });
-    logMatchLine(`cross ${spec.label}`, m);
-    if (spec.cooldownAfterMs) {
-      await sleep(spec.cooldownAfterMs, `after ${spec.label}`);
-    }
   }
 
   const v1Summary = summarizeMatches(v1Matches);
