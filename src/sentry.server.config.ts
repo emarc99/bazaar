@@ -19,6 +19,25 @@ function classifyAgentError(error: unknown): { type: string; message: string } {
   return { type: "agent_error", message: String(error ?? "Unknown agent error") };
 }
 
+function extractSpanError(result: unknown): unknown {
+  if (!result || typeof result !== "object") return undefined;
+  const r = result as {
+    error?: unknown;
+    response?: {
+      error?: unknown;
+      output?: { type?: unknown; error?: unknown };
+    };
+  };
+  if (r.error !== undefined && r.error !== null) return r.error;
+  if (r.response?.output?.type === "tool-error") {
+    return r.response.output.error ?? new Error("Tool execution failed");
+  }
+  if (r.response?.error !== undefined && r.response?.error !== null) {
+    return r.response.error;
+  }
+  return undefined;
+}
+
 Sentry.init({
   dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
@@ -46,12 +65,13 @@ Sentry.init({
       },
       onSpanEnd(span, call, result) {
         const callId = typeof call.event.callId === "string" ? call.event.callId : undefined;
+        const spanError = extractSpanError(result);
         if (call.type === "generateText") {
           if (callId) {
             activeAgentSpans.delete(callId);
           }
-          if (result.error) {
-            const { type, message } = classifyAgentError(result.error);
+          if (spanError !== undefined) {
+            const { type, message } = classifyAgentError(spanError);
             span.setAttribute("agent.error_type", type);
             span.setStatus({ code: 2, message });
             const rootSpan = Sentry.getRootSpan(span);
@@ -63,18 +83,21 @@ Sentry.init({
           return;
         }
 
-        if ((call.type === "languageModelCall" || call.type === "executeTool") && result.error) {
-          const { type, message } = classifyAgentError(result.error);
+        if (
+          (call.type === "languageModelCall" || call.type === "executeTool") &&
+          spanError !== undefined
+        ) {
+          const { type, message } = classifyAgentError(spanError);
           span.setAttribute("agent.error_type", type);
           const agentSpan = callId ? activeAgentSpans.get(callId) : undefined;
           if (agentSpan) {
             agentSpan.setAttribute("agent.error_type", type);
             agentSpan.setStatus({ code: 2, message });
-            const rootSpan = Sentry.getRootSpan(agentSpan);
-            if (rootSpan && rootSpan !== agentSpan) {
-              rootSpan.setAttribute("agent.error_type", type);
-              rootSpan.setStatus({ code: 2, message });
-            }
+          }
+          const rootSpan = Sentry.getRootSpan(agentSpan ?? span);
+          if (rootSpan && rootSpan !== span && rootSpan !== agentSpan) {
+            rootSpan.setAttribute("agent.error_type", type);
+            rootSpan.setStatus({ code: 2, message });
           }
         }
       },
