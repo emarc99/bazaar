@@ -11,3 +11,4 @@ dist/
 next-env.d.ts
 npm-debug.log*
 src/data/.benchmark-checkpoint.json
+src/data/.ablation-checkpoint.json

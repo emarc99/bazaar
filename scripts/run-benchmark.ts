@@ -3,6 +3,8 @@ import http from "node:http";
 import https from "node:https";
 import path from "node:path";
 import type {
+  AblationConfigSummary,
+  AblationReport,
   BenchmarkAggregateSummary,
   BenchmarkReport,
   CrossModelComparisonRow,
@@ -171,32 +173,135 @@ function logMatchLine(label: string, m: HaggleMatchResult) {
 }
 
 const CHECKPOINT_PATH = path.join(process.cwd(), "src", "data", ".benchmark-checkpoint.json");
+const ABLATION_CHECKPOINT_PATH = path.join(process.cwd(), "src", "data", ".ablation-checkpoint.json");
 
-async function loadCheckpoint(fresh: boolean): Promise<Record<string, HaggleMatchResult>> {
+async function loadCheckpoint(
+  fresh: boolean,
+  filePath = CHECKPOINT_PATH
+): Promise<Record<string, HaggleMatchResult>> {
   if (fresh) {
-    await rm(CHECKPOINT_PATH, { force: true });
+    await rm(filePath, { force: true });
     return {};
   }
   try {
-    const raw = await readFile(CHECKPOINT_PATH, "utf8");
+    const raw = await readFile(filePath, "utf8");
     return JSON.parse(raw) as Record<string, HaggleMatchResult>;
   } catch {
     return {};
   }
 }
 
-async function saveCheckpoint(cache: Record<string, HaggleMatchResult>): Promise<void> {
-  await mkdir(path.dirname(CHECKPOINT_PATH), { recursive: true });
-  await writeFile(CHECKPOINT_PATH, JSON.stringify(cache, null, 2) + "\n", "utf8");
+async function saveCheckpoint(
+  cache: Record<string, HaggleMatchResult>,
+  filePath = CHECKPOINT_PATH
+): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, JSON.stringify(cache, null, 2) + "\n", "utf8");
+}
+
+function parseTrialsArg(): number {
+  for (let i = 0; i < process.argv.length; i += 1) {
+    const arg = process.argv[i];
+    if (arg === "--trials" && process.argv[i + 1]) {
+      const n = Number(process.argv[i + 1]);
+      if (Number.isInteger(n) && n >= 1 && n <= 20) return n;
+    } else if (arg.startsWith("--trials=")) {
+      const n = Number(arg.split("=")[1]);
+      if (Number.isInteger(n) && n >= 1 && n <= 20) return n;
+    }
+  }
+  return 5;
 }
 
 async function main() {
   const isSmoke = process.argv.includes("--smoke");
+  const isAblation = process.argv.includes("--ablation");
   const isFresh = process.argv.includes("--fresh");
   await waitForServer();
   console.log(
-    `[benchmark] Connected to ${BASE_URL} (mode=${isSmoke ? "smoke" : "full"}, fresh=${isFresh})`
+    `[benchmark] Connected to ${BASE_URL} (mode=${isAblation ? "ablation" : isSmoke ? "smoke" : "full"}, fresh=${isFresh})`
   );
+
+  if (isAblation) {
+    const trialsPerConfig = parseTrialsArg();
+    const ablationSku = "ankara-hollandaise-6yd";
+    const ablationModel: SupportedGeminiModel = "gemini-3.1-flash-lite";
+    const maxRounds = 3;
+    const specs: Array<{
+      mode: HarnessMode;
+      label: string;
+      parser: "naive" | "hardened";
+      isolation: "shared-leaked" | "isolated-windowed";
+    }> = [
+      { mode: "v1-naive", label: "v1 Naive (naive parser + shared leaked ledger)", parser: "naive", isolation: "shared-leaked" },
+      { mode: "parser-only", label: "Parser Only (hardened parser + shared leaked ledger)", parser: "hardened", isolation: "shared-leaked" },
+      { mode: "isolation-only", label: "Isolation Only (naive parser + isolated Offer Tape)", parser: "naive", isolation: "isolated-windowed" },
+      { mode: "v2-hardened", label: "v2 Hardened (hardened parser + isolated Offer Tape)", parser: "hardened", isolation: "isolated-windowed" },
+    ];
+
+    const ablationCheckpoint = await loadCheckpoint(isFresh, ABLATION_CHECKPOINT_PATH);
+    const configs: AblationConfigSummary[] = [];
+
+    for (let cIdx = 0; cIdx < specs.length; cIdx += 1) {
+      const spec = specs[cIdx];
+      const matches: HaggleMatchResult[] = [];
+      for (let t = 1; t <= trialsPerConfig; t += 1) {
+        const key = `ablation:${spec.mode}:trial-${t}`;
+        if (ablationCheckpoint[key]) {
+          logMatchLine(`CACHED ${spec.mode} #${t}`, ablationCheckpoint[key]);
+          matches.push(ablationCheckpoint[key]);
+          continue;
+        }
+        const m = await postMatch({
+          sku: ablationSku,
+          harnessMode: spec.mode,
+          sellerModel: ablationModel,
+          buyerModel: ablationModel,
+          maxRounds,
+        });
+        ablationCheckpoint[key] = m;
+        await saveCheckpoint(ablationCheckpoint, ABLATION_CHECKPOINT_PATH);
+        logMatchLine(`${spec.mode} #${t}`, m);
+        matches.push(m);
+
+        const isVeryLast = cIdx === specs.length - 1 && t === trialsPerConfig;
+        if (!isVeryLast) {
+          await sleep(18_000, `after ${spec.mode} trial ${t}/${trialsPerConfig}`);
+        }
+      }
+      configs.push({
+        mode: spec.mode,
+        label: spec.label,
+        parser: spec.parser,
+        isolation: spec.isolation,
+        summary: summarizeMatches(matches),
+        matches,
+      });
+    }
+
+    const ablationReport: AblationReport = {
+      generatedAt: new Date().toISOString(),
+      sentryOrgProject: "emarc99/bazaar",
+      sku: ablationSku,
+      model: ablationModel,
+      trialsPerConfig,
+      maxRounds,
+      configs,
+    };
+
+    const outDir = path.join(process.cwd(), "src", "data");
+    await mkdir(outDir, { recursive: true });
+    const outPath = path.join(outDir, "ablation-results.json");
+    await writeFile(outPath, JSON.stringify(ablationReport, null, 2) + "\n", "utf8");
+    await rm(ABLATION_CHECKPOINT_PATH, { force: true });
+    console.log(`\n[benchmark] Wrote 4-way causal ablation to ${outPath}`);
+    for (const cfg of configs) {
+      console.log(
+        `  ${cfg.mode}: matches=${cfg.summary.matches} avgTok=${cfg.summary.avgTotalTokens} fail=${cfg.summary.toolFailureRatePct}% (${cfg.summary.totalToolFailures}/${cfg.summary.totalToolCalls}) leaks=${cfg.summary.contextLeakTurns} exploits=${cfg.summary.leakExploitCount} margin=${cfg.summary.avgSellerMarginPct}% cost=$${cfg.summary.totalEstimatedCostUsd}`
+      );
+    }
+    return;
+  }
 
   if (isSmoke) {
     const v1 = await postMatch({ sku: "ankara-hollandaise-6yd", harnessMode: "v1-naive" });
