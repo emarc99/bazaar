@@ -32,7 +32,7 @@ flowchart LR
 
 ## Demo
 
-- **Live Demo / Video:** `[TODO_BEFORE_PUBLISH: Add live Vercel read-only/BYOK URL and ~2-minute walkthrough video]`
+- **Live Demo (Read-Only + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app) — browses all 31 committed matches (20-match causal ablation + 11-match multi-SKU/cross-model benchmark) with zero API key; optional memory-only BYOK Gemini key supported for live runs.
 
 ### 60-Second Local Quickstart
 
