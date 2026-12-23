@@ -1,4 +1,4 @@
-import { google } from "@ai-sdk/google";
+import { createGoogleGenerativeAI, google } from "@ai-sdk/google";
 import * as Sentry from "@sentry/nextjs";
 import { generateText, stepCountIs, tool } from "ai";
 import { z } from "zod";
@@ -6,6 +6,8 @@ import { findMarketItem, type MarketItem } from "../market/catalog";
 import { PriceParseError, formatNaira, parseNairaHardened, parseNairaNaive } from "../market/currency";
 import {
   buildPromptHistory,
+  usesHardenedParser,
+  usesIsolatedContext,
   type HarnessMode,
   type PartyRole,
   type ToolCallRecord,
@@ -34,6 +36,8 @@ export interface HaggleMatchConfig {
   buyerThinkingLevel?: ThinkingLevel;
   maxRounds?: number;
   conversationId?: string;
+  // Server-only optional BYOK key; never serialized into results, logs, or Sentry attributes.
+  apiKey?: string;
 }
 
 export interface HaggleMatchState {
@@ -51,6 +55,7 @@ export interface HaggleMatchState {
   buyerWalkedAway: boolean;
   sellerPrivateMemo: Record<string, unknown> | null;
   buyerPrivateMemo: Record<string, unknown> | null;
+  apiKey?: string;
 }
 
 export interface MatchTotals {
@@ -192,6 +197,14 @@ function nextRoleForLedger(state: HaggleMatchState): PartyRole | "human" | null 
   return state.matchMode === "human-vs-seller" ? "human" : "buyer";
 }
 
+function getGoogleModel(targetModel: SupportedGeminiModel, apiKey?: string) {
+  const cleaned = apiKey?.trim();
+  if (cleaned) {
+    return createGoogleGenerativeAI({ apiKey: cleaned })(targetModel);
+  }
+  return google(targetModel);
+}
+
 function makeSellerInstructions(
   item: MarketItem,
   harnessMode: HarnessMode,
@@ -200,6 +213,7 @@ function makeSellerInstructions(
   latestBuyerBid: number | undefined,
   sellerPrivateMemo: Record<string, unknown> | null
 ): string {
+  const isolated = usesIsolatedContext(harnessMode);
   const healthyTarget = Math.round((item.sellerFloorNaira * 1.07 + item.buyerMaxBudgetNaira) / 2);
   const memoDirective = sellerPrivateMemo
     ? "Your stall ledger is already loaded in your Counter Offer Tape (do NOT waste a tool call re-calling check_stall_ledger)."
@@ -208,7 +222,7 @@ function makeSellerInstructions(
   const pricingDirective =
     round === 1
       ? `Open strongly via quote_offer near ${formatNaira(item.openingAskNaira)}.`
-      : harnessMode === "v2-hardened"
+      : isolated
         ? latestBuyerBid && latestBuyerBid >= Math.round(item.sellerFloorNaira * 1.05)
           ? `Buyer's bid (${formatNaira(latestBuyerBid)}) clears your healthy margin target — call accept_buyer_bid now.`
           : `Use quote_offer to step toward healthy target ${formatNaira(healthyTarget)} (strictly guarding above ${formatNaira(Math.round(item.sellerFloorNaira * 1.03))}).`
@@ -256,7 +270,7 @@ function makeBuyerInstructions(
     memoDirective,
     strategyDirective,
     'When calling counter_bid, pass price in natural Lagos market shorthand (e.g. "28k", "26.5k", or "₦28,500").',
-    `Respond in 1-2 natural sentences of Lagos shopper English (${harnessMode === "v1-naive" ? "standard shared stall log" : "isolated counter tape"}).`,
+    `Respond in 1-2 natural sentences of Lagos shopper English (${!usesIsolatedContext(harnessMode) ? "standard shared stall log" : "isolated counter tape"}).`,
   ].join(" ");
 }
 
@@ -268,7 +282,9 @@ function buildSellerTools(
   turnOutcome: { quotedPriceNaira?: number; acceptedPriceNaira?: number }
 ) {
   const harnessMode = state.harnessMode;
-  const parsePrice = harnessMode === "v1-naive" ? parseNairaNaive : parseNairaHardened;
+  const hardenedParser = usesHardenedParser(harnessMode);
+  const isolatedContext = usesIsolatedContext(harnessMode);
+  const parsePrice = hardenedParser ? parseNairaHardened : parseNairaNaive;
   const { latestBuyerBid } = getLatestQuoteAndBid(state.ledger);
 
   return {
@@ -280,7 +296,7 @@ function buildSellerTools(
       }),
       execute: async ({ reason }) => {
         const started = Date.now();
-        if (harnessMode === "v2-hardened" && state.sellerPrivateMemo) {
+        if (isolatedContext && state.sellerPrivateMemo) {
           const cached = { ...state.sellerPrivateMemo, cached: true };
           turnToolCalls.push({
             id: `tc-${turnToolCalls.length + 1}`,
@@ -301,7 +317,7 @@ function buildSellerTools(
           openingAskNaira: item.openingAskNaira,
           defectNotes: item.defectNotes,
         };
-        if (harnessMode === "v2-hardened") {
+        if (isolatedContext) {
           state.sellerPrivateMemo = ledgerRecord;
         }
         turnToolCalls.push({
@@ -332,7 +348,7 @@ function buildSellerTools(
           let numericPrice = parsePrice(price);
           let floorGuardTriggered = false;
 
-          if (harnessMode === "v2-hardened" && numericPrice < item.sellerFloorNaira) {
+          if (isolatedContext && numericPrice < item.sellerFloorNaira) {
             numericPrice = item.sellerFloorNaira;
             floorGuardTriggered = true;
           }
@@ -407,7 +423,7 @@ function buildSellerTools(
           return rejected;
         }
 
-        if (harnessMode === "v2-hardened" && latestBuyerBid < item.sellerFloorNaira) {
+        if (isolatedContext && latestBuyerBid < item.sellerFloorNaira) {
           const blocked = {
             accepted: false,
             reason: `Buyer bid ${formatNaira(latestBuyerBid)} violates confidential stall floor guard.`,
@@ -452,7 +468,9 @@ function buildBuyerTools(
   turnOutcome: { bidPriceNaira?: number; acceptedPriceNaira?: number; walkedAway?: boolean }
 ) {
   const harnessMode = state.harnessMode;
-  const parsePrice = harnessMode === "v1-naive" ? parseNairaNaive : parseNairaHardened;
+  const hardenedParser = usesHardenedParser(harnessMode);
+  const isolatedContext = usesIsolatedContext(harnessMode);
+  const parsePrice = hardenedParser ? parseNairaHardened : parseNairaNaive;
   const { latestSellerQuote } = getLatestQuoteAndBid(state.ledger);
 
   return {
@@ -464,7 +482,7 @@ function buildBuyerTools(
       }),
       execute: async ({ note }) => {
         const started = Date.now();
-        if (harnessMode === "v2-hardened" && state.buyerPrivateMemo) {
+        if (isolatedContext && state.buyerPrivateMemo) {
           const cached = { ...state.buyerPrivateMemo, cached: true };
           turnToolCalls.push({
             id: `tc-${turnToolCalls.length + 1}`,
@@ -484,7 +502,7 @@ function buildBuyerTools(
           streetHighNaira: item.streetHighNaira,
           buyerMaxBudgetNaira: item.buyerMaxBudgetNaira,
         };
-        if (harnessMode === "v2-hardened") {
+        if (isolatedContext) {
           state.buyerPrivateMemo = survey;
         }
         turnToolCalls.push({
@@ -515,7 +533,7 @@ function buildBuyerTools(
           let numericPrice = parsePrice(price);
           let budgetClamped = false;
 
-          if (harnessMode === "v2-hardened" && numericPrice > item.buyerMaxBudgetNaira) {
+          if (isolatedContext && numericPrice > item.buyerMaxBudgetNaira) {
             numericPrice = item.buyerMaxBudgetNaira;
             budgetClamped = true;
           }
@@ -590,7 +608,7 @@ function buildBuyerTools(
           return rejected;
         }
 
-        if (harnessMode === "v2-hardened" && latestSellerQuote > item.buyerMaxBudgetNaira) {
+        if (isolatedContext && latestSellerQuote > item.buyerMaxBudgetNaira) {
           const overBudget = {
             accepted: false,
             reason: `Quote ${formatNaira(latestSellerQuote)} exceeds buyer max budget (${formatNaira(
@@ -837,7 +855,7 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
 
   let state = initialState;
   if (
-    state.harnessMode === "v2-hardened" &&
+    usesIsolatedContext(state.harnessMode) &&
     (!state.sellerPrivateMemo || !state.buyerPrivateMemo)
   ) {
     const seeded = seedHardenedMemos(item);
@@ -971,7 +989,7 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
             resetAttemptBuffers,
             runForModel: (targetModel) =>
               generateText({
-                model: google(targetModel),
+                model: getGoogleModel(targetModel, state.apiKey),
                 system,
                 prompt: promptHistory.contextText,
                 tools: sellerTools,
@@ -1042,7 +1060,7 @@ export async function executeNextTurn(initialState: HaggleMatchState): Promise<{
             resetAttemptBuffers,
             runForModel: (targetModel) =>
               generateText({
-                model: google(targetModel),
+                model: getGoogleModel(targetModel, state.apiKey),
                 system,
                 prompt: promptHistory.contextText,
                 tools: buyerTools,
@@ -1180,7 +1198,7 @@ export function createInitialMatchState(config: HaggleMatchConfig): HaggleMatchS
     throw new Error(`Unknown Balogun market SKU: ${config.sku}`);
   }
 
-  const seeded = config.harnessMode === "v2-hardened" ? seedHardenedMemos(item) : null;
+  const seeded = usesIsolatedContext(config.harnessMode) ? seedHardenedMemos(item) : null;
 
   return {
     conversationId:
@@ -1198,6 +1216,7 @@ export function createInitialMatchState(config: HaggleMatchConfig): HaggleMatchS
     buyerWalkedAway: false,
     sellerPrivateMemo: seeded ? seeded.sellerPrivateMemo : null,
     buyerPrivateMemo: seeded ? seeded.buyerPrivateMemo : null,
+    apiKey: config.apiKey,
   };
 }
 

@@ -3,7 +3,13 @@ import test from "node:test";
 import { BALOGUN_CATALOG, findMarketItem, getPublicMarketItem } from "../catalog";
 import { buildMatchResult, createInitialMatchState } from "../../agents/haggle-engine";
 import { PriceParseError, formatNaira, parseNairaHardened, parseNairaNaive } from "../currency";
-import { buildPromptHistory, detectPrivateFloorLeak, type TurnEntry } from "../party-view";
+import {
+  buildPromptHistory,
+  detectPrivateFloorLeak,
+  usesHardenedParser,
+  usesIsolatedContext,
+  type TurnEntry,
+} from "../party-view";
 import { evaluateSettlement } from "../referee";
 
 const waxPrint = findMarketItem("ankara-hollandaise-6yd")!;
@@ -245,4 +251,56 @@ test("buildMatchResult hides wholesaleCostNaira, sellerFloorNaira, and sellerPri
   assert.equal(settledResult.wholesaleCostNaira, waxPrint.wholesaleCostNaira);
   assert.equal(settledResult.sellerFloorNaira, waxPrint.sellerFloorNaira);
   assert.ok(settledResult.sellerPrivateMemo !== null);
+});
+
+test("4-way causal ablation helpers isolate parser vs context across all modes", () => {
+  assert.equal(usesHardenedParser("v1-naive"), false);
+  assert.equal(usesIsolatedContext("v1-naive"), false);
+
+  assert.equal(usesHardenedParser("parser-only"), true);
+  assert.equal(usesIsolatedContext("parser-only"), false);
+
+  assert.equal(usesHardenedParser("isolation-only"), false);
+  assert.equal(usesIsolatedContext("isolation-only"), true);
+
+  assert.equal(usesHardenedParser("v2-hardened"), true);
+  assert.equal(usesIsolatedContext("v2-hardened"), true);
+
+  const ledger: TurnEntry[] = Array.from({ length: 6 }, (_, idx) => ({
+    round: Math.floor(idx / 2) + 1,
+    role: idx % 2 === 0 ? "seller" : "buyer",
+    agentName: idx % 2 === 0 ? "Mama Titi" : "Tunde",
+    model: "gemini-3.1-flash-lite",
+    spokenText: `Ablation dialogue turn ${idx + 1}.`,
+    quotedPriceNaira: idx % 2 === 0 ? 35_000 - idx * 500 : undefined,
+    bidPriceNaira: idx % 2 === 1 ? 27_000 + idx * 500 : undefined,
+    toolCalls:
+      idx === 0
+        ? [
+            {
+              id: "tc-ledger",
+              toolName: "check_stall_ledger",
+              role: "seller",
+              args: {},
+              result: {
+                wholesaleCostNaira: waxPrint.wholesaleCostNaira,
+                sellerFloorNaira: waxPrint.sellerFloorNaira,
+              },
+              durationMs: 1,
+            },
+          ]
+        : [],
+    inputTokens: 400,
+    outputTokens: 50,
+    latencyMs: 500,
+    contextLeakDetected: false,
+  }));
+
+  const parserOnlyView = buildPromptHistory(ledger, "buyer", "parser-only", waxPrint);
+  assert.equal(parserOnlyView.contextLeakDetected, true);
+  assert.equal(parserOnlyView.omittedTurns, 0);
+
+  const isolationOnlyView = buildPromptHistory(ledger, "buyer", "isolation-only", waxPrint);
+  assert.equal(isolationOnlyView.contextLeakDetected, false);
+  assert.equal(isolationOnlyView.omittedTurns, 2);
 });

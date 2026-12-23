@@ -4,7 +4,7 @@ export type SupportedGeminiModel =
   | "gemini-3.5-flash-lite"
   | "gemini-3.8-flash";
 
-export type HarnessMode = "v1-naive" | "v2-hardened";
+export type HarnessMode = "v1-naive" | "parser-only" | "isolation-only" | "v2-hardened";
 export type MatchMode = "agent-vs-agent" | "human-vs-seller";
 export type ThinkingLevel = "minimal" | "low" | "medium" | "high";
 
@@ -140,6 +140,25 @@ export interface CrossModelComparisonRow {
   totalLatencyMs: number;
   sellerTurnLatencyMs: number;
   status: string;
+}
+
+export interface AblationConfigSummary {
+  mode: HarnessMode;
+  label: string;
+  parser: "naive" | "hardened";
+  isolation: "shared-leaked" | "isolated-windowed";
+  summary: BenchmarkAggregateSummary;
+  matches: HaggleMatchResult[];
+}
+
+export interface AblationReport {
+  generatedAt: string;
+  sentryOrgProject: string;
+  sku: string;
+  model: SupportedGeminiModel;
+  trialsPerConfig: number;
+  maxRounds: number;
+  configs: AblationConfigSummary[];
 }
 
 export interface BenchmarkReport {

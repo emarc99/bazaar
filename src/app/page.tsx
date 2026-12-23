@@ -7,6 +7,7 @@ import { MarketControlBar } from "@/components/bazaar/MarketControlBar";
 import { NegotiationTape } from "@/components/bazaar/NegotiationTape";
 import { TelemetryCharts } from "@/components/bazaar/TelemetryCharts";
 import type {
+  AblationReport,
   BenchmarkReport,
   HaggleMatchResult,
   HarnessMode,
@@ -25,6 +26,9 @@ export default function HomePage() {
     "gemini-3.8-flash",
   ]);
   const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
+  const [ablation, setAblation] = useState<AblationReport | null>(null);
+  const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean>(true);
+  const [byokKey, setByokKey] = useState<string>("");
 
   const [selectedSku, setSelectedSku] = useState<string>("ankara-hollandaise-6yd");
   const [harnessMode, setHarnessMode] = useState<HarnessMode>("v1-naive");
@@ -60,6 +64,10 @@ export default function HomePage() {
           setSelectedSku(data.items[0].sku);
         }
         setBenchmark(data.benchmark ?? null);
+        setAblation(data.ablation ?? null);
+        if (typeof data.serverKeyConfigured === "boolean") {
+          setServerKeyConfigured(data.serverKeyConfigured);
+        }
       } catch (err) {
         if (!cancelled) {
           setErrorMsg(err instanceof Error ? err.message : "Failed to load catalog.");
@@ -80,6 +88,14 @@ export default function HomePage() {
     if (newSku) setSelectedSku(newSku);
   }
 
+  function buildApiHeaders(): Record<string, string> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (byokKey.trim()) {
+      headers["x-gemini-api-key"] = byokKey.trim();
+    }
+    return headers;
+  }
+
   async function handleAutoRunMatch() {
     setIsRunning(true);
     setErrorMsg(null);
@@ -88,7 +104,7 @@ export default function HomePage() {
     try {
       const res = await fetch("/api/haggle/match", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildApiHeaders(),
         body: JSON.stringify({
           sku: selectedSku,
           harnessMode,
@@ -131,7 +147,7 @@ export default function HomePage() {
       };
       const v1Res = await fetch("/api/haggle/match", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildApiHeaders(),
         body: JSON.stringify({ ...commonBody, harnessMode: "v1-naive" }),
       });
       const v1 = await v1Res.json();
@@ -141,7 +157,7 @@ export default function HomePage() {
 
       const v2Res = await fetch("/api/haggle/match", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildApiHeaders(),
         body: JSON.stringify({ ...commonBody, harnessMode: "v2-hardened" }),
       });
       const v2 = await v2Res.json();
@@ -168,7 +184,7 @@ export default function HomePage() {
     try {
       const res = await fetch("/api/haggle/step", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildApiHeaders(),
         body: JSON.stringify({
           sku: activeMatch?.sku ?? selectedSku,
           harnessMode: activeMatch?.harnessMode ?? harnessMode,
@@ -185,8 +201,12 @@ export default function HomePage() {
           ledger: activeMatch?.turns ?? [],
           agreedPriceNaira: activeMatch?.verdict?.agreedPriceNaira ?? null,
           buyerWalkedAway: activeMatch?.verdict?.status === "WALKED_AWAY",
-          sellerMemoCached: activeMatch?.sellerMemoCached ?? harnessMode === "v2-hardened",
-          buyerMemoCached: activeMatch?.buyerMemoCached ?? harnessMode === "v2-hardened",
+          sellerMemoCached:
+            activeMatch?.sellerMemoCached ??
+            (harnessMode === "isolation-only" || harnessMode === "v2-hardened"),
+          buyerMemoCached:
+            activeMatch?.buyerMemoCached ??
+            (harnessMode === "isolation-only" || harnessMode === "v2-hardened"),
           ...extra,
         }),
       });
@@ -261,6 +281,30 @@ export default function HomePage() {
         </div>
       </header>
 
+      {!serverKeyConfigured && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-[#d95d39]/40 bg-[#fff7ed] p-3.5 text-xs text-[#7c2d12]">
+          <div>
+            <strong className="font-mono uppercase tracking-wider text-[#d95d39]">
+              Read-Only Benchmark Mode
+            </strong>
+            <p className="mt-0.5 text-[#5b6478]">
+              No server Gemini key is configured. Inspect the preloaded 11-match benchmark and
+              20-match causal ablation below, or paste your own Gemini API key in memory only
+              (never stored) to run live matches.
+            </p>
+          </div>
+          <input
+            type="password"
+            value={byokKey}
+            onChange={(e) => setByokKey(e.target.value)}
+            placeholder="Optional BYOK Gemini API key"
+            aria-label="Optional Gemini API key"
+            autoComplete="off"
+            className="w-full sm:w-64 rounded-md border border-[#d6ccbc] bg-white px-2.5 py-1.5 font-mono text-xs text-[#14213d]"
+          />
+        </div>
+      )}
+
       {errorMsg && (
         <div className="flex items-start gap-2 rounded-lg border border-[#f04438]/40 bg-[#fef3f2] p-3 text-xs text-[#912018]">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -316,8 +360,12 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Verified Sentry Benchmark Snapshot */}
-      <BenchmarkDrawer benchmark={benchmark} onLoadMatch={handleLoadBenchmarkMatch} />
+      {/* Verified Sentry Benchmark & Causal Ablation Snapshot */}
+      <BenchmarkDrawer
+        benchmark={benchmark}
+        ablation={ablation}
+        onLoadMatch={handleLoadBenchmarkMatch}
+      />
     </main>
   );
 }

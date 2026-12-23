@@ -1,8 +1,16 @@
 import { BALOGUN_CATALOG, type MarketItem } from "./catalog";
 import { formatNaira } from "./currency";
 
-export type HarnessMode = "v1-naive" | "v2-hardened";
+export type HarnessMode = "v1-naive" | "parser-only" | "isolation-only" | "v2-hardened";
 export type PartyRole = "seller" | "buyer";
+
+export function usesHardenedParser(mode: HarnessMode): boolean {
+  return mode === "parser-only" || mode === "v2-hardened";
+}
+
+export function usesIsolatedContext(mode: HarnessMode): boolean {
+  return mode === "isolation-only" || mode === "v2-hardened";
+}
 
 export interface ToolCallRecord {
   id: string;
@@ -61,7 +69,7 @@ export function buildPromptHistory(
   item: MarketItem,
   privateMemo?: Record<string, unknown> | null
 ): PromptHistoryResult {
-  if (harnessMode === "v1-naive") {
+  if (!usesIsolatedContext(harnessMode)) {
     // Bug 1: Dump massive redundant warehouse manifest into every single turn (O(N^2) bloat)
     // Bug 2: Serialize FULL raw turn history INCLUDING other party's private tool results into shared context
     const rawDump = ledger

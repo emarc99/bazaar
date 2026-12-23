@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
 
 const MatchRequestSchema = z.object({
   sku: z.string(),
-  harnessMode: z.enum(["v1-naive", "v2-hardened"]).default("v2-hardened"),
+  harnessMode: z
+    .enum(["v1-naive", "parser-only", "isolation-only", "v2-hardened"])
+    .default("v2-hardened"),
   sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
   buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
   sellerThinkingLevel: z.enum(["minimal", "low", "medium", "high"]).optional(),
@@ -27,7 +29,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Unknown SKU: ${parsed.sku}` }, { status: 400 });
     }
 
-    const result = await runFullMatch(parsed);
+    const byokKey = request.headers.get("x-gemini-api-key")?.trim() || undefined;
+    if (!byokKey && !process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+      return NextResponse.json(
+        {
+          error:
+            "Live Gemini turns require a server key or your own x-gemini-api-key (BYOK). Inspect the preloaded benchmark and causal ablation below without a key.",
+          code: "API_KEY_REQUIRED",
+        },
+        { status: 503 }
+      );
+    }
+
+    const result = await runFullMatch({ ...parsed, apiKey: byokKey });
     await Sentry.flush(2000);
     return NextResponse.json(result);
   } catch (error) {

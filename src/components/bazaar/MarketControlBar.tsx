@@ -172,6 +172,33 @@ export function MarketControlBar({
               </p>
             </button>
           </div>
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+            <span className="text-[#5b6478] uppercase tracking-wider mr-1">Ablation:</span>
+            <button
+              type="button"
+              disabled={isRunning || hasStarted}
+              onClick={() => onSelectHarness("parser-only")}
+              className={`rounded border px-2 py-0.5 cursor-pointer disabled:opacity-60 ${
+                harnessMode === "parser-only"
+                  ? "border-[#b54708] bg-[#fffaeb] text-[#b54708] font-semibold"
+                  : "border-[#e4dccf] bg-[#faf6ef] text-[#5b6478]"
+              }`}
+            >
+              parser-only
+            </button>
+            <button
+              type="button"
+              disabled={isRunning || hasStarted}
+              onClick={() => onSelectHarness("isolation-only")}
+              className={`rounded border px-2 py-0.5 cursor-pointer disabled:opacity-60 ${
+                harnessMode === "isolation-only"
+                  ? "border-[#14213d] bg-[#eef2f6] text-[#14213d] font-semibold"
+                  : "border-[#e4dccf] bg-[#faf6ef] text-[#5b6478]"
+              }`}
+            >
+              isolation-only
+            </button>
+          </div>
         </div>
 
         {/* Mode & Models */}

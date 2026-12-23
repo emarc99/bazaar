@@ -11,7 +11,7 @@ import {
 } from "@/lib/agents/haggle-engine";
 import { findMarketItem } from "@/lib/market/catalog";
 import { formatNaira, parseNairaHardened } from "@/lib/market/currency";
-import type { TurnEntry } from "@/lib/market/party-view";
+import { usesIsolatedContext, type TurnEntry } from "@/lib/market/party-view";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,9 @@ const TurnEntrySchema = z.object({
 
 const StepRequestSchema = z.object({
   sku: z.string(),
-  harnessMode: z.enum(["v1-naive", "v2-hardened"]).default("v2-hardened"),
+  harnessMode: z
+    .enum(["v1-naive", "parser-only", "isolation-only", "v2-hardened"])
+    .default("v2-hardened"),
   matchMode: z.enum(["agent-vs-agent", "human-vs-seller"]).default("agent-vs-agent"),
   sellerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
   buyerModel: z.enum(SUPPORTED_GEMINI_MODELS).default("gemini-3.1-flash-lite"),
@@ -81,8 +83,11 @@ export async function POST(request: Request) {
     const conversationId =
       parsed.conversationId ?? createConversationId(item.sku, parsed.harnessMode);
 
+    const byokKey = request.headers.get("x-gemini-api-key")?.trim() || undefined;
+    const isolated = usesIsolatedContext(parsed.harnessMode);
+
     const seededMemos =
-      parsed.harnessMode === "v2-hardened" || parsed.sellerMemoCached || parsed.buyerMemoCached
+      isolated || parsed.sellerMemoCached || parsed.buyerMemoCached
         ? seedHardenedMemos(item)
         : null;
 
@@ -101,14 +106,15 @@ export async function POST(request: Request) {
       buyerWalkedAway: parsed.buyerWalkedAway,
       sellerPrivateMemo:
         parsed.sellerPrivateMemo ??
-        (parsed.sellerMemoCached || parsed.harnessMode === "v2-hardened"
+        (parsed.sellerMemoCached || isolated
           ? (seededMemos?.sellerPrivateMemo ?? null)
           : null),
       buyerPrivateMemo:
         parsed.buyerPrivateMemo ??
-        (parsed.buyerMemoCached || parsed.harnessMode === "v2-hardened"
+        (parsed.buyerMemoCached || isolated
           ? (seededMemos?.buyerPrivateMemo ?? null)
           : null),
+      apiKey: byokKey,
     };
 
     // Process optional human counter-turn in human-vs-seller mode
@@ -237,6 +243,17 @@ export async function POST(request: Request) {
           ledger: [...state.ledger, humanTurn],
         };
       }
+    }
+
+    if (!byokKey && !process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+      return NextResponse.json(
+        {
+          error:
+            "Live Gemini turns require a server key or your own x-gemini-api-key (BYOK). Inspect the preloaded benchmark and causal ablation below without a key.",
+          code: "API_KEY_REQUIRED",
+        },
+        { status: 503 }
+      );
     }
 
     const { state: nextState, traceId } = await executeNextTurn(state);

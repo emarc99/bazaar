@@ -17,9 +17,20 @@ export async function GET() {
     benchmark = null;
   }
 
+  let ablation: unknown = null;
+  try {
+    const ablationPath = path.join(process.cwd(), "src", "data", "ablation-results.json");
+    const rawAblation = await readFile(ablationPath, "utf8");
+    ablation = JSON.parse(rawAblation);
+  } catch {
+    ablation = null;
+  }
+
   return NextResponse.json({
     items: BALOGUN_CATALOG.map(getPublicMarketItem),
     models: SUPPORTED_GEMINI_MODELS,
+    serverKeyConfigured: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()),
     benchmark,
+    ablation,
   });
 }

@@ -3,16 +3,18 @@
 import { Activity, Eye } from "lucide-react";
 import {
   formatNairaUi,
+  type AblationReport,
   type BenchmarkReport,
   type HaggleMatchResult,
 } from "./types";
 
 interface BenchmarkDrawerProps {
   benchmark: BenchmarkReport | null;
+  ablation?: AblationReport | null;
   onLoadMatch: (match: HaggleMatchResult) => void;
 }
 
-export function BenchmarkDrawer({ benchmark, onLoadMatch }: BenchmarkDrawerProps) {
+export function BenchmarkDrawer({ benchmark, ablation, onLoadMatch }: BenchmarkDrawerProps) {
   if (!benchmark) {
     return (
       <section className="rounded-xl border border-[#e4dccf] bg-[#fffdf8] p-5 shadow-xs">
@@ -170,6 +172,94 @@ export function BenchmarkDrawer({ benchmark, onLoadMatch }: BenchmarkDrawerProps
           </tbody>
         </table>
       </div>
+
+      {/* 4-Way Causal Ablation Table */}
+      {ablation && ablation.configs.length > 0 && (
+        <div className="pt-2 border-t border-[#e4dccf] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#14213d]">
+              4-Way Causal Ablation ({ablation.sku} · {ablation.model} · n={ablation.trialsPerConfig}/config)
+            </h3>
+            <span className="font-mono text-[10px] text-[#5b6478]">
+              {ablation.trialsPerConfig * ablation.configs.length} total live matches · maxRounds={ablation.maxRounds}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr className="border-b border-[#e4dccf] text-[10px] uppercase text-[#5b6478]">
+                  <th className="py-2 pr-3">Harness</th>
+                  <th className="py-2 pr-3">Matches</th>
+                  <th className="py-2 pr-3">Avg Tokens</th>
+                  <th className="py-2 pr-3">Tool Fail %</th>
+                  <th className="py-2 pr-3">Leaks</th>
+                  <th className="py-2 pr-3">Exploits</th>
+                  <th className="py-2 pr-3">Avg Margin</th>
+                  <th className="py-2 pr-3">Est. Cost</th>
+                  <th className="py-2 text-right">Sample</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ablation.configs.map((cfg) => (
+                  <tr key={cfg.mode} className="border-b border-[#e4dccf]/60">
+                    <td className="py-2 pr-3">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                          cfg.mode === "v1-naive"
+                            ? "bg-[#fef3f2] text-[#b42318]"
+                            : cfg.mode === "v2-hardened"
+                              ? "bg-[#ecfdf5] text-[#1b7f5a]"
+                              : cfg.mode === "parser-only"
+                                ? "bg-[#fffaeb] text-[#b54708]"
+                                : "bg-[#eef2f6] text-[#14213d]"
+                        }`}
+                      >
+                        {cfg.mode}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3">{cfg.summary.matches}</td>
+                    <td className="py-2 pr-3">{cfg.summary.avgTotalTokens}</td>
+                    <td
+                      className={`py-2 pr-3 ${
+                        cfg.summary.toolFailureRatePct > 0 ? "text-[#b42318] font-bold" : "text-[#1b7f5a]"
+                      }`}
+                    >
+                      {cfg.summary.toolFailureRatePct.toFixed(1)}% ({cfg.summary.totalToolFailures}/
+                      {cfg.summary.totalToolCalls})
+                    </td>
+                    <td
+                      className={`py-2 pr-3 ${
+                        cfg.summary.contextLeakTurns > 0 ? "text-[#b54708] font-bold" : "text-[#1b7f5a]"
+                      }`}
+                    >
+                      {cfg.summary.contextLeakTurns}
+                    </td>
+                    <td className="py-2 pr-3">{cfg.summary.leakExploitCount}</td>
+                    <td className="py-2 pr-3">
+                      {cfg.summary.avgSellerMarginPct !== null
+                        ? `${cfg.summary.avgSellerMarginPct}%`
+                        : "—"}
+                    </td>
+                    <td className="py-2 pr-3">${cfg.summary.totalEstimatedCostUsd.toFixed(5)}</td>
+                    <td className="py-2 text-right">
+                      {cfg.matches[0] && (
+                        <button
+                          type="button"
+                          onClick={() => onLoadMatch(cfg.matches[0])}
+                          className="inline-flex items-center gap-1 rounded border border-[#d6ccbc] bg-[#faf6ef] px-2 py-1 text-[10px] text-[#14213d] hover:bg-[#efe8da] cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Load</span>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Cross-model table */}
       {benchmark.crossModelComparison.length > 0 && (
