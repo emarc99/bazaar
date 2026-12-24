@@ -72,22 +72,39 @@ function NairaTugOfWar({
       : null;
 
   return (
-    <div className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] p-5 shadow-xs space-y-5">
+    <div className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] p-5 shadow-xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] font-semibold text-[#162436]">
-          Naira Price Tug-of-War · {refMatch.itemTitle}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] font-semibold text-[#162436]">
+            Naira Price Tug-of-War · {refMatch.itemTitle}
+          </span>
+          {showAnkaraPairs && v1Price !== null && v2Price !== null && v2Price > v1Price && (
+            <span className="rounded-full border border-[#1f7a6b]/30 bg-[#ecfdf5] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#1f7a6b] whitespace-nowrap">
+              +{formatNairaUi(v2Price - v1Price)} saved by isolation
+            </span>
+          )}
+        </div>
         <span className="font-mono text-[10px] text-[#5b6478]">
           Linear scale {formatNairaUi(minVal)} → {formatNairaUi(maxVal)}
         </span>
       </div>
 
-      {/* Linear range bar */}
-      <div className="relative pt-8 pb-10 px-2">
-        <div className="relative h-1.5 rounded-full bg-[#e3d8c5]">
-          {/* Active negotiated zone from Floor to Buyer Cap */}
+      {/* Precision ruler gauge */}
+      <div className="relative pt-10 pb-11 px-2">
+        <div className="relative h-2.5 rounded-full bg-[#e3d8c5]/80">
+          {/* Intermediate precision ruler tick marks */}
+          {[12.5, 25, 37.5, 50, 62.5, 75, 87.5].map((tickPct) => (
+            <span
+              key={`rt-${tickPct}`}
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 w-px bg-[#fffdf9]/70"
+              style={{ left: `${tickPct}%` }}
+            />
+          ))}
+
+          {/* Shaded Healthy Margin Zone (Floor -> Buyer Cap) */}
           <div
-            className="absolute top-0 bottom-0 rounded-full bg-[#1f7a6b]/20"
+            className="absolute top-0 bottom-0 rounded-full bg-[#1f7a6b]/25 border border-[#1f7a6b]/35"
             style={{
               left: `${pct(floor)}%`,
               width: `${Math.max(0, pct(buyerCap) - pct(floor))}%`,
@@ -99,22 +116,22 @@ function NairaTugOfWar({
             className="absolute top-1/2 -translate-y-1/2"
             style={{ left: `${pct(wholesale)}%` }}
           >
-            <div className="h-3.5 w-0.5 bg-[#5b6478]/60 -translate-x-1/2" />
+            <div className="h-4 w-0.5 bg-[#5b6478]/70 -translate-x-1/2" />
             <div className="absolute top-5 left-0 -translate-x-1/4 font-mono text-[10px] whitespace-nowrap leading-tight">
               <div className="text-[#5b6478]">Wholesale</div>
               <div className="font-bold text-[#162436]">{formatNairaUi(wholesale)}</div>
             </div>
           </div>
 
-          {/* Floor tick (top) */}
+          {/* Floor stem pill (top, staggered cleanly left of v1 dot) */}
           <div
             className="absolute top-1/2 -translate-y-1/2"
             style={{ left: `${pct(floor)}%` }}
           >
-            <div className="h-3.5 w-0.5 bg-[#6c5fc7] -translate-x-1/2" />
-            <div className="absolute -top-9 left-1/2 -translate-x-1/2 text-center font-mono text-[10px] whitespace-nowrap leading-tight">
-              <div className="text-[#6c5fc7]">Floor</div>
-              <div className="font-bold text-[#162436]">{formatNairaUi(floor)}</div>
+            <div className="h-5 w-0.5 bg-[#6c5fc7] -translate-x-1/2 -translate-y-1" />
+            <div className="absolute -top-10 left-1/2 -translate-x-[62%] rounded-md border border-[#6c5fc7]/35 bg-[#6c5fc7]/[0.07] px-1.5 py-0.5 text-center font-mono text-[9.5px] whitespace-nowrap leading-tight">
+              <span className="text-[#6c5fc7]">Floor </span>
+              <strong className="text-[#162436]">{formatNairaUi(floor)}</strong>
             </div>
           </div>
 
@@ -124,28 +141,28 @@ function NairaTugOfWar({
               className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${pct(v1Price)}%` }}
             >
-              <div className="h-3.5 w-3.5 rounded-full bg-[#c8553d] border-2 border-[#fffdf9] shadow-sm" />
-              <div className="absolute top-5 left-1/2 -translate-x-1/2 text-center font-mono text-[10px] whitespace-nowrap leading-tight">
+              <div className="h-3.5 w-3.5 rounded-full bg-[#c8553d] border-2 border-[#fffdf9] shadow-sm ring-2 ring-[#c8553d]/25" />
+              <div className="absolute top-5 left-1/2 -translate-x-1/2 rounded-md border border-[#c8553d]/35 bg-[#fef3f2] px-1.5 py-0.5 text-center font-mono text-[9.5px] whitespace-nowrap leading-tight">
                 <div className="text-[#c8553d] font-semibold">v1 Leak</div>
-                <div className="font-bold text-[#c8553d]">{formatNairaUi(v1Price)}</div>
+                <div className="font-bold text-[#b42318]">{formatNairaUi(v1Price)}</div>
               </div>
             </div>
           )}
 
-          {/* v2 Deal / Active Deal dot (emerald, top when close to v1 dot) */}
+          {/* v2 Deal / Active Deal dot (emerald, top pill) */}
           {(v2Price !== null || activeSettled !== null) && (
             <div
               className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${pct((v2Price ?? activeSettled) as number)}%` }}
             >
-              <div className="h-4 w-4 rounded-full bg-[#1f7a6b] border-2 border-[#fffdf9] shadow-sm" />
-              <div className="absolute -top-9 left-1/2 -translate-x-1/2 text-center font-mono text-[10px] whitespace-nowrap leading-tight">
-                <div className="text-[#1f7a6b] font-semibold">
-                  {showAnkaraPairs ? "v2 Deal" : refMatch.harnessMode}
-                </div>
-                <div className="font-bold text-[#1f7a6b]">
+              <div className="h-4 w-4 rounded-full bg-[#1f7a6b] border-2 border-[#fffdf9] shadow-sm ring-2 ring-[#1f7a6b]/25" />
+              <div className="absolute -top-10 left-1/2 -translate-x-[35%] rounded-md border border-[#1f7a6b]/35 bg-[#ecfdf5] px-1.5 py-0.5 text-center font-mono text-[9.5px] whitespace-nowrap leading-tight">
+                <span className="text-[#1f7a6b] font-semibold">
+                  {showAnkaraPairs ? "v2 Deal " : `${refMatch.harnessMode} `}
+                </span>
+                <strong className="text-[#1f7a6b]">
                   {formatNairaUi(v2Price ?? activeSettled)}
-                </div>
+                </strong>
               </div>
             </div>
           )}
@@ -155,7 +172,7 @@ function NairaTugOfWar({
             className="absolute top-1/2 -translate-y-1/2"
             style={{ left: `${pct(buyerCap)}%` }}
           >
-            <div className="h-3.5 w-0.5 bg-[#1f7a6b] -translate-x-1/2" />
+            <div className="h-4 w-0.5 bg-[#1f7a6b] -translate-x-1/2" />
             <div className="absolute top-5 left-1/2 -translate-x-1/2 text-center font-mono text-[10px] whitespace-nowrap leading-tight">
               <div className="text-[#5b6478]">Buyer Cap</div>
               <div className="font-bold text-[#162436]">{formatNairaUi(buyerCap)}</div>
@@ -167,7 +184,7 @@ function NairaTugOfWar({
             className="absolute top-1/2 -translate-y-1/2"
             style={{ left: `${pct(openingAsk)}%` }}
           >
-            <div className="h-3.5 w-0.5 bg-[#162436] -translate-x-1/2" />
+            <div className="h-4 w-0.5 bg-[#162436] -translate-x-1/2" />
             <div className="absolute top-5 right-0 translate-x-1/4 text-right font-mono text-[10px] whitespace-nowrap leading-tight">
               <div className="text-[#5b6478]">Opening Ask</div>
               <div className="font-bold text-[#162436]">{formatNairaUi(openingAsk)}</div>
@@ -176,7 +193,11 @@ function NairaTugOfWar({
         </div>
       </div>
 
-      <div className="flex items-center justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[10px] text-[#5b6478] inline-flex items-center gap-1.5">
+          <span className="w-3 h-2 rounded-xs bg-[#1f7a6b]/25 border border-[#1f7a6b]/35 inline-block" />
+          Healthy Margin Zone ({formatNairaUi(floor)} – {formatNairaUi(buyerCap)})
+        </span>
         <button
           type="button"
           onClick={onOpenMatchReplay}

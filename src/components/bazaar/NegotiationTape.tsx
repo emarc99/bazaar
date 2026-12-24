@@ -66,7 +66,9 @@ function ToolSpanPill({ tool }: { tool: ToolCallRecord }) {
             </span>
           )}
         </div>
-        <span className="text-[10px] text-[#5b6478] shrink-0">{tool.durationMs}ms</span>
+        <span className="text-[10px] text-[#5b6478] shrink-0">
+          {tool.durationMs <= 0 ? "<1ms" : `${tool.durationMs}ms`}
+        </span>
       </button>
 
       {expanded && (
