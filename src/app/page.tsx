@@ -1,23 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  CheckCircle2,
+  KeyRound,
+  RotateCcw,
+  StepForward,
+  UserCheck,
+} from "lucide-react";
 import { BenchmarkDrawer } from "@/components/bazaar/BenchmarkDrawer";
-import { MarketControlBar } from "@/components/bazaar/MarketControlBar";
+import { CausalOverview } from "@/components/bazaar/CausalOverview";
+import { LiveRunModal } from "@/components/bazaar/LiveRunModal";
 import { NegotiationTape } from "@/components/bazaar/NegotiationTape";
-import { TelemetryCharts } from "@/components/bazaar/TelemetryCharts";
-import type {
-  AblationReport,
-  BenchmarkReport,
-  HaggleMatchResult,
-  HarnessMode,
-  MatchMode,
-  PublicMarketItem,
-  SupportedGeminiModel,
-  ThinkingLevel,
+import { ObservabilityRail } from "@/components/bazaar/ObservabilityRail";
+import { SdkBugLog } from "@/components/bazaar/SdkBugLog";
+import {
+  TopCommandBar,
+  type ActiveTab,
+} from "@/components/bazaar/TopCommandBar";
+import {
+  formatNairaUi,
+  type AblationReport,
+  type BenchmarkReport,
+  type HaggleMatchResult,
+  type HarnessMode,
+  type PublicMarketItem,
+  type SupportedGeminiModel,
+  type ThinkingLevel,
 } from "@/components/bazaar/types";
 
+const REPLAY_MODES: Array<{ mode: HarnessMode; label: string }> = [
+  { mode: "v1-naive", label: "v1 Naive" },
+  { mode: "parser-only", label: "Parser Only" },
+  { mode: "isolation-only", label: "Isolation Only" },
+  { mode: "v2-hardened", label: "v2 Hardened" },
+];
+
 export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
+  const [liveModalOpen, setLiveModalOpen] = useState(false);
+
   const [items, setItems] = useState<PublicMarketItem[]>([]);
   const [models, setModels] = useState<SupportedGeminiModel[]>([
     "gemini-3.1-flash-lite",
@@ -27,12 +51,12 @@ export default function HomePage() {
   ]);
   const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
   const [ablation, setAblation] = useState<AblationReport | null>(null);
-  const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean>(true);
+  const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean>(false);
   const [byokKey, setByokKey] = useState<string>("");
 
   const [selectedSku, setSelectedSku] = useState<string>("ankara-hollandaise-6yd");
-  const [harnessMode, setHarnessMode] = useState<HarnessMode>("v1-naive");
-  const [matchMode, setMatchMode] = useState<MatchMode>("agent-vs-agent");
+  const [harnessMode, setHarnessMode] = useState<HarnessMode>("v2-hardened");
+  const [selectedTrialIdx, setSelectedTrialIdx] = useState<number>(0);
   const [sellerModel, setSellerModel] =
     useState<SupportedGeminiModel>("gemini-3.1-flash-lite");
   const [buyerModel, setBuyerModel] =
@@ -40,13 +64,28 @@ export default function HomePage() {
   const [sellerThinkingLevel, setSellerThinkingLevel] = useState<ThinkingLevel | "">("");
 
   const [activeMatch, setActiveMatch] = useState<HaggleMatchResult | null>(null);
-  const [comparisonPair, setComparisonPair] = useState<{
-    v1: HaggleMatchResult;
-    v2: HaggleMatchResult;
-  } | null>(null);
+  const [humanMatch, setHumanMatch] = useState<HaggleMatchResult | null>(null);
+  const [compareMode, setCompareMode] = useState<boolean>(false);
+
   const [isRunning, setIsRunning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [humanError, setHumanError] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const canRunLive = serverKeyConfigured || byokKey.trim().length > 0;
+
+  function showToast(msg: string) {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 2600);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,17 +95,34 @@ export default function HomePage() {
         if (!res.ok) throw new Error(`Catalog HTTP ${res.status}`);
         const data = await res.json();
         if (cancelled) return;
-        setItems(data.items ?? []);
+        const loadedItems: PublicMarketItem[] = data.items ?? [];
+        const loadedBenchmark: BenchmarkReport | null = data.benchmark ?? null;
+        const loadedAblation: AblationReport | null = data.ablation ?? null;
+
+        setItems(loadedItems);
         if (Array.isArray(data.models) && data.models.length > 0) {
           setModels(data.models);
         }
-        if (data.items?.[0]?.sku) {
-          setSelectedSku(data.items[0].sku);
-        }
-        setBenchmark(data.benchmark ?? null);
-        setAblation(data.ablation ?? null);
         if (typeof data.serverKeyConfigured === "boolean") {
           setServerKeyConfigured(data.serverKeyConfigured);
+        }
+        setBenchmark(loadedBenchmark);
+        setAblation(loadedAblation);
+
+        // Preload real verified match on frame 0 (never show an empty box!)
+        const initialMatch =
+          loadedAblation?.configs.find((c) => c.mode === "v2-hardened")?.matches[0] ??
+          loadedBenchmark?.v2Matches[0] ??
+          loadedBenchmark?.v1Matches[0] ??
+          null;
+        if (initialMatch) {
+          setActiveMatch(initialMatch);
+          setSelectedSku(initialMatch.sku);
+          setHarnessMode(initialMatch.harnessMode);
+          setSellerModel(initialMatch.sellerModel);
+          setBuyerModel(initialMatch.buyerModel);
+        } else if (loadedItems[0]?.sku) {
+          setSelectedSku(loadedItems[0].sku);
         }
       } catch (err) {
         if (!cancelled) {
@@ -80,12 +136,88 @@ export default function HomePage() {
     };
   }, []);
 
-  function resetArena(newSku?: string) {
-    setActiveMatch(null);
-    setComparisonPair(null);
+  const allMatches = useMemo(() => {
+    const list: HaggleMatchResult[] = [];
+    if (ablation) {
+      for (const cfg of ablation.configs) {
+        list.push(...cfg.matches);
+      }
+    }
+    if (benchmark) {
+      list.push(...benchmark.v1Matches, ...benchmark.v2Matches, ...benchmark.crossModelMatches);
+    }
+    return list;
+  }, [ablation, benchmark]);
+
+  const verifiedTraceCount = allMatches.length;
+
+  function pickRecordedMatch(sku: string, mode: HarnessMode, trialIdx = 0): HaggleMatchResult | null {
+    if (sku === ablation?.sku) {
+      const cfg = ablation.configs.find((c) => c.mode === mode);
+      if (cfg && cfg.matches[trialIdx]) return cfg.matches[trialIdx];
+    }
+    if (mode === "v1-naive") {
+      return benchmark?.v1Matches.find((m) => m.sku === sku) ?? null;
+    }
+    if (mode === "v2-hardened") {
+      return benchmark?.v2Matches.find((m) => m.sku === sku) ?? null;
+    }
+    return ablation?.configs.find((c) => c.mode === mode)?.matches[trialIdx] ?? null;
+  }
+
+  function handleSelectSku(sku: string) {
+    setSelectedSku(sku);
     setErrorMsg(null);
-    setHumanError(null);
-    if (newSku) setSelectedSku(newSku);
+    const match =
+      pickRecordedMatch(sku, harnessMode, 0) ??
+      pickRecordedMatch(sku, "v2-hardened", 0) ??
+      pickRecordedMatch(sku, "v1-naive", 0);
+    if (match) {
+      setActiveMatch(match);
+      setHarnessMode(match.harnessMode);
+      setSelectedTrialIdx(0);
+    }
+    if (activeTab === "play") {
+      setHumanMatch(null);
+      setHumanError(null);
+    }
+  }
+
+  function handleSelectQuadrant(mode: HarnessMode, trialIdx = 0) {
+    setHarnessMode(mode);
+    setSelectedTrialIdx(trialIdx);
+    setCompareMode(false);
+    setErrorMsg(null);
+    const cfg = ablation?.configs.find((c) => c.mode === mode);
+    const match = cfg?.matches[trialIdx] ?? pickRecordedMatch(selectedSku, mode, trialIdx);
+    if (match) {
+      setActiveMatch(match);
+      setSelectedSku(match.sku);
+    }
+  }
+
+  function handleLoadMatchAndReplay(match: HaggleMatchResult) {
+    setActiveMatch(match);
+    setSelectedSku(match.sku);
+    setHarnessMode(match.harnessMode);
+    setSellerModel(match.sellerModel);
+    setBuyerModel(match.buyerModel);
+    setCompareMode(false);
+    setErrorMsg(null);
+    setActiveTab("replay");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    showToast(`Loaded ${match.harnessMode} · ${match.sku} (${match.traceId.slice(0, 8)})`);
+  }
+
+  function handleLoadTraceByPrefix(prefix: string) {
+    const found = allMatches.find((m) => m.traceId.startsWith(prefix));
+    if (found) {
+      handleLoadMatchAndReplay(found);
+      return;
+    }
+    showToast(`Trace ${prefix} is linked in Sentry (emarc99/bazaar)`);
   }
 
   function buildApiHeaders(): Record<string, string> {
@@ -97,10 +229,13 @@ export default function HomePage() {
   }
 
   async function handleAutoRunMatch() {
+    if (!canRunLive) {
+      setLiveModalOpen(true);
+      return;
+    }
     setIsRunning(true);
     setErrorMsg(null);
-    setHumanError(null);
-    setComparisonPair(null);
+    setCompareMode(false);
     try {
       const res = await fetch("/api/haggle/match", {
         method: "POST",
@@ -121,6 +256,8 @@ export default function HomePage() {
       const payload = await res.json();
       if (!res.ok) throw new Error(payload.error || `Match failed (${res.status})`);
       setActiveMatch(payload);
+      setActiveTab("replay");
+      showToast(`Live match complete (${payload.traceId.slice(0, 8)})`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to run match.");
     } finally {
@@ -128,11 +265,13 @@ export default function HomePage() {
     }
   }
 
-  async function handleRunSideBySideDiff() {
+  async function handleRunLiveDiff() {
+    if (!canRunLive) {
+      setLiveModalOpen(true);
+      return;
+    }
     setIsRunning(true);
     setErrorMsg(null);
-    setHumanError(null);
-    setComparisonPair(null);
     try {
       const commonBody = {
         sku: selectedSku,
@@ -152,7 +291,6 @@ export default function HomePage() {
       });
       const v1 = await v1Res.json();
       if (!v1Res.ok) throw new Error(v1.error || "v1 naive match failed.");
-      setHarnessMode("v1-naive");
       setActiveMatch(v1);
 
       const v2Res = await fetch("/api/haggle/match", {
@@ -162,22 +300,29 @@ export default function HomePage() {
       });
       const v2 = await v2Res.json();
       if (!v2Res.ok) throw new Error(v2.error || "v2 hardened match failed.");
-      setHarnessMode("v2-hardened");
       setActiveMatch(v2);
-      setComparisonPair({ v1, v2 });
+      setHarnessMode("v2-hardened");
+      setCompareMode(true);
+      setActiveTab("replay");
+      showToast("Live v1 vs v2 diff complete");
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Side-by-side comparison failed.");
+      setErrorMsg(err instanceof Error ? err.message : "Side-by-side diff failed.");
     } finally {
       setIsRunning(false);
     }
   }
 
-  async function postStep(extra?: {
+  async function postHumanStep(extra?: {
     humanBidPriceInput?: string;
     humanMessage?: string;
     humanAcceptLatestQuote?: boolean;
     humanWalkAway?: boolean;
   }) {
+    const isFreeAction = Boolean(extra?.humanAcceptLatestQuote || extra?.humanWalkAway);
+    if (!isFreeAction && !canRunLive) {
+      setLiveModalOpen(true);
+      return;
+    }
     setIsRunning(true);
     setErrorMsg(null);
     setHumanError(null);
@@ -186,27 +331,23 @@ export default function HomePage() {
         method: "POST",
         headers: buildApiHeaders(),
         body: JSON.stringify({
-          sku: activeMatch?.sku ?? selectedSku,
-          harnessMode: activeMatch?.harnessMode ?? harnessMode,
-          matchMode: activeMatch?.matchMode ?? matchMode,
-          sellerModel: activeMatch?.sellerModel ?? sellerModel,
-          buyerModel: activeMatch?.buyerModel ?? buyerModel,
+          sku: humanMatch?.sku ?? selectedSku,
+          harnessMode: humanMatch?.harnessMode ?? "v2-hardened",
+          matchMode: "human-vs-seller",
+          sellerModel: humanMatch?.sellerModel ?? sellerModel,
+          buyerModel: humanMatch?.buyerModel ?? buyerModel,
           sellerThinkingLevel:
             (sellerModel === "gemini-3-flash-preview" || sellerModel === "gemini-3.8-flash") &&
             sellerThinkingLevel
               ? sellerThinkingLevel
               : undefined,
-          maxRounds: activeMatch?.maxRounds ?? 4,
-          conversationId: activeMatch?.conversationId,
-          ledger: activeMatch?.turns ?? [],
-          agreedPriceNaira: activeMatch?.verdict?.agreedPriceNaira ?? null,
-          buyerWalkedAway: activeMatch?.verdict?.status === "WALKED_AWAY",
-          sellerMemoCached:
-            activeMatch?.sellerMemoCached ??
-            (harnessMode === "isolation-only" || harnessMode === "v2-hardened"),
-          buyerMemoCached:
-            activeMatch?.buyerMemoCached ??
-            (harnessMode === "isolation-only" || harnessMode === "v2-hardened"),
+          maxRounds: humanMatch?.maxRounds ?? 4,
+          conversationId: humanMatch?.conversationId,
+          ledger: humanMatch?.turns ?? [],
+          agreedPriceNaira: humanMatch?.verdict?.agreedPriceNaira ?? null,
+          buyerWalkedAway: humanMatch?.verdict?.status === "WALKED_AWAY",
+          sellerMemoCached: humanMatch?.sellerMemoCached ?? true,
+          buyerMemoCached: humanMatch?.buyerMemoCached ?? true,
           ...extra,
         }),
       });
@@ -218,7 +359,7 @@ export default function HomePage() {
         }
         throw new Error(payload.error || `Step failed (${res.status})`);
       }
-      setActiveMatch(payload);
+      setHumanMatch(payload);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to advance match.");
     } finally {
@@ -226,146 +367,373 @@ export default function HomePage() {
     }
   }
 
-  function handleLoadBenchmarkMatch(match: HaggleMatchResult) {
-    setComparisonPair(null);
-    setErrorMsg(null);
-    setHumanError(null);
-    setSelectedSku(match.sku);
-    setHarnessMode(match.harnessMode);
-    setMatchMode(match.matchMode);
-    setSellerModel(match.sellerModel);
-    setBuyerModel(match.buyerModel);
-    setActiveMatch(match);
-  }
+  // Recorded v1 vs v2 pair for Read-Only Compare toggle (works with zero API key!)
+  const compareV1 =
+    benchmark?.v1Matches.find((m) => m.sku === selectedSku) ??
+    ablation?.configs.find((c) => c.mode === "v1-naive")?.matches[0] ??
+    null;
+  const compareV2 =
+    benchmark?.v2Matches.find((m) => m.sku === selectedSku) ??
+    ablation?.configs.find((c) => c.mode === "v2-hardened")?.matches[0] ??
+    null;
 
-  const turns = activeMatch?.turns ?? [];
-  const hasStarted = turns.length > 0;
-  const isComplete = Boolean(activeMatch?.isComplete);
-  const waitingForHuman = activeMatch?.nextRole === "human" && !isComplete;
-  const latestSellerQuote = [...turns]
+  const activeCfgForReplay =
+    selectedSku === ablation?.sku
+      ? ablation.configs.find((c) => c.mode === harnessMode) ?? null
+      : null;
+
+  const humanTurns = humanMatch?.turns ?? [];
+  const humanComplete = Boolean(humanMatch?.isComplete);
+  const waitingForHuman = humanMatch?.nextRole === "human" && !humanComplete;
+  const latestHumanSellerQuote = [...humanTurns]
     .reverse()
     .find((t) => t.role === "seller" && typeof t.quotedPriceNaira === "number")
     ?.quotedPriceNaira;
+  const selectedItem = items.find((i) => i.sku === selectedSku) ?? items[0] ?? null;
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 space-y-6">
-      {/* Masthead */}
-      <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b-2 border-[#14213d] pb-5">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#d95d39]">
-            Lagos Balogun Market · Multi-Agent Arena &amp; Sentry Trace Lab
-          </p>
-          <h1
-            className="text-4xl sm:text-5xl font-normal tracking-tight text-[#14213d] mt-1"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            BAZAAR
-          </h1>
-          <p className="mt-1.5 text-sm text-[#5b6478] max-w-2xl leading-relaxed">
-            Opposing Gemini agents (<strong className="text-[#14213d]">Mama Titi</strong> &amp;{" "}
-            <strong className="text-[#14213d]">Tunde</strong>) negotiate Naira prices in real time
-            while <code>@sentry/nextjs</code> captures every{" "}
-            <code>gen_ai.invoke_agent</code>, <code>gen_ai.generate_content</code>, and{" "}
-            <code>gen_ai.execute_tool</code> span under a shared{" "}
-            <code>gen_ai.conversation.id</code>.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#f6efe2] text-[#162436]">
+      <TopCommandBar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        items={items}
+        selectedSku={selectedSku}
+        onSelectSku={handleSelectSku}
+        verifiedTraceCount={verifiedTraceCount}
+        canRunLive={canRunLive}
+        onOpenLiveModal={() => setLiveModalOpen(true)}
+      />
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <span className="px-2.5 py-1 rounded border border-[#14213d]/20 bg-[#fffdf8] text-[#14213d]">
-            Sentry: emarc99/bazaar
-          </span>
-          <span className="px-2.5 py-1 rounded border border-[#1b7f5a]/30 bg-[#ecfdf5] text-[#1b7f5a]">
-            AI SDK v7 · @sentry/nextjs v11
-          </span>
+      {/* Auto-clearing Toast Notification */}
+      {toastMsg && (
+        <div
+          role="status"
+          className="fixed top-16 right-4 z-40 inline-flex items-center gap-2 rounded-lg border border-[#1f7a6b]/40 bg-[#fffdf9] px-3 py-2 font-mono text-xs text-[#162436] shadow-md"
+        >
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#1f7a6b]" />
+          <span>{toastMsg}</span>
         </div>
-      </header>
+      )}
 
-      {!serverKeyConfigured && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-[#d95d39]/40 bg-[#fff7ed] p-3.5 text-xs text-[#7c2d12]">
-          <div>
-            <strong className="font-mono uppercase tracking-wider text-[#d95d39]">
-              Read-Only Benchmark Mode
-            </strong>
-            <p className="mt-0.5 text-[#5b6478]">
-              No server Gemini key is configured. Inspect the preloaded 11-match benchmark and
-              20-match causal ablation below, or paste your own Gemini API key in memory only
-              (never stored) to run live matches.
-            </p>
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+        {errorMsg && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#c8553d]/40 bg-[#fef3f2] px-4 py-3 text-xs text-[#912018]">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setErrorMsg(null)}
+              className="font-mono text-[10px] underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
           </div>
-          <input
-            type="password"
-            value={byokKey}
-            onChange={(e) => setByokKey(e.target.value)}
-            placeholder="Optional BYOK Gemini API key"
-            aria-label="Optional Gemini API key"
-            autoComplete="off"
-            className="w-full sm:w-64 rounded-md border border-[#d6ccbc] bg-white px-2.5 py-1.5 font-mono text-xs text-[#14213d]"
+        )}
+
+        {/* TAB 1: Causal Overview (Default 1+3 Hybrid Hero) */}
+        {activeTab === "overview" && (
+          <CausalOverview
+            ablation={ablation}
+            activeMatch={activeMatch}
+            selectedMode={harnessMode}
+            selectedTrialIdx={selectedTrialIdx}
+            onSelectQuadrant={handleSelectQuadrant}
+            onOpenMatchReplay={() => setActiveTab("replay")}
+            onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
           />
-        </div>
-      )}
+        )}
 
-      {errorMsg && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#f04438]/40 bg-[#fef3f2] p-3 text-xs text-[#912018]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
+        {/* TAB 2: Match Replay (Full Transcript + Side-by-Side Diff + Sticky Rail) */}
+        {activeTab === "replay" && (
+          <div className="space-y-4">
+            {/* Compact Harness & Trial Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] px-4 py-3 shadow-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-0.5 rounded-full border border-[#e3d8c5] bg-[#f6efe2]/75 p-0.5 font-mono text-[11px]">
+                  {REPLAY_MODES.map((rm) => {
+                    const active = !compareMode && harnessMode === rm.mode;
+                    return (
+                      <button
+                        key={rm.mode}
+                        type="button"
+                        onClick={() => handleSelectQuadrant(rm.mode, 0)}
+                        className={`px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer ${
+                          active
+                            ? "bg-[#162436] text-[#fffdf9]"
+                            : "text-[#5b6478] hover:text-[#162436]"
+                        }`}
+                      >
+                        {rm.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-      {/* Control Console */}
-      <MarketControlBar
+                {!compareMode && activeCfgForReplay && (
+                  <div className="flex items-center gap-1 font-mono text-[10px]">
+                    {activeCfgForReplay.matches.map((m, idx) => (
+                      <button
+                        key={m.conversationId}
+                        type="button"
+                        onClick={() => handleSelectQuadrant(harnessMode, idx)}
+                        className={`rounded border px-2 py-1 cursor-pointer whitespace-nowrap ${
+                          activeMatch?.conversationId === m.conversationId
+                            ? "border-[#162436] bg-[#162436] text-[#fffdf9]"
+                            : "border-[#d6ccbc] bg-[#f6efe2]/60 text-[#162436] hover:bg-[#ebe1d0]"
+                        }`}
+                      >
+                        #{idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCompareMode((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-medium whitespace-nowrap cursor-pointer ${
+                  compareMode
+                    ? "border-[#c8553d] bg-[#c8553d] text-white"
+                    : "border-[#d6ccbc] bg-[#fffdf9] text-[#162436] hover:bg-[#f6efe2]"
+                }`}
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>{compareMode ? "Back to Single Replay" : "Compare v1 vs v2"}</span>
+              </button>
+            </div>
+
+            {compareMode && compareV1 && compareV2 ? (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c8553d]/35 bg-[#fef3f2] px-3.5 py-2 font-mono text-[11px] text-[#912018]">
+                    <strong>v1-naive · {compareV1.sku}</strong>
+                    <span>
+                      {compareV1.totals.totalTokens.toLocaleString("en-US")} tok ·{" "}
+                      {compareV1.totals.toolFailureCount}/{compareV1.totals.toolCallCount} fails ·{" "}
+                      {compareV1.totals.contextLeakTurns} leak ·{" "}
+                      {formatNairaUi(compareV1.verdict?.agreedPriceNaira)}
+                    </span>
+                  </div>
+                  <NegotiationTape
+                    turns={compareV1.turns}
+                    isRunning={false}
+                    waitingForHuman={false}
+                    humanError={null}
+                    onHumanBid={() => {}}
+                    onHumanAccept={() => {}}
+                    onHumanWalkAway={() => {}}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1f7a6b]/35 bg-[#ecfdf5] px-3.5 py-2 font-mono text-[11px] text-[#1f7a6b]">
+                    <strong>v2-hardened · {compareV2.sku}</strong>
+                    <span>
+                      {compareV2.totals.totalTokens.toLocaleString("en-US")} tok ·{" "}
+                      {compareV2.totals.toolFailureCount}/{compareV2.totals.toolCallCount} fails ·{" "}
+                      {compareV2.totals.contextLeakTurns} leaks ·{" "}
+                      {formatNairaUi(compareV2.verdict?.agreedPriceNaira)}
+                    </span>
+                  </div>
+                  <NegotiationTape
+                    turns={compareV2.turns}
+                    isRunning={false}
+                    waitingForHuman={false}
+                    humanError={null}
+                    onHumanBid={() => {}}
+                    onHumanAccept={() => {}}
+                    onHumanWalkAway={() => {}}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-7">
+                  <NegotiationTape
+                    turns={activeMatch?.turns ?? []}
+                    isRunning={isRunning}
+                    waitingForHuman={false}
+                    humanError={null}
+                    onHumanBid={() => {}}
+                    onHumanAccept={() => {}}
+                    onHumanWalkAway={() => {}}
+                    headerRight={
+                      activeMatch && (
+                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#f6efe2] border border-[#e3d8c5] text-[#162436] whitespace-nowrap">
+                          {activeMatch.harnessMode} · {activeMatch.traceId.slice(0, 8)}
+                        </span>
+                      )
+                    }
+                  />
+                </div>
+                <div className="lg:col-span-5 lg:sticky lg:top-20">
+                  <ObservabilityRail
+                    match={activeMatch}
+                    onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: Multi-SKU & Models */}
+        {activeTab === "benchmark" && (
+          <BenchmarkDrawer
+            benchmark={benchmark}
+            ablation={ablation}
+            activeConversationId={activeMatch?.conversationId ?? null}
+            onLoadMatch={handleLoadMatchAndReplay}
+          />
+        )}
+
+        {/* TAB 4: 6 Real SDK Bugs */}
+        {activeTab === "bugs" && (
+          <SdkBugLog onLoadTraceByPrefix={handleLoadTraceByPrefix} />
+        )}
+
+        {/* TAB 5: Play Mama Titi (Zero-503 Read-Only Safe) */}
+        {activeTab === "play" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] p-4 sm:p-5 shadow-xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c8553d] font-semibold">
+                      Interactive Counter · v2-hardened Server Redaction
+                    </span>
+                    <h2
+                      className="text-2xl text-[#162436]"
+                      style={{ fontFamily: "var(--font-serif)" }}
+                    >
+                      You vs. Mama Titi
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1f7a6b]/30 bg-[#ecfdf5] px-2.5 py-1 text-[#1f7a6b] whitespace-nowrap">
+                      <UserCheck className="w-3.5 h-3.5" />
+                      Buyer: You (Human)
+                    </span>
+                  </div>
+                </div>
+
+                {selectedItem && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#5b6478]">
+                    <strong className="text-[#162436]">{selectedItem.title}</strong>
+                    <span>Ask {formatNairaUi(selectedItem.openingAskNaira)}</span>
+                    <span>Budget {formatNairaUi(selectedItem.buyerMaxBudgetNaira)}</span>
+                    <span>Seller floor hidden until escrow closes</span>
+                  </div>
+                )}
+
+                {!canRunLive && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#e3d8c5] bg-[#f6efe2]/80 px-3.5 py-3 text-xs text-[#5b6478]">
+                    <span>
+                      Playing Mama Titi live calls Gemini in real time. Add your own memory-only
+                      key to start Turn 1 without hitting a 503 error.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLiveModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#162436] bg-[#162436] px-3 py-1.5 font-mono text-[11px] font-medium text-[#fffdf9] hover:bg-[#22354f] whitespace-nowrap cursor-pointer shrink-0"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Add BYOK Key</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={!canRunLive || isRunning || humanComplete || waitingForHuman}
+                    onClick={() => postHumanStep()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#162436] px-3.5 py-2 text-xs font-semibold text-[#fffdf9] hover:bg-[#22354f] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <StepForward className="w-3.5 h-3.5" />
+                    <span>
+                      {waitingForHuman
+                        ? "Your Turn Below"
+                        : humanComplete
+                          ? "Match Settled"
+                          : humanTurns.length > 0
+                            ? "Next Seller Turn"
+                            : "Start Turn 1 (Mama Titi)"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isRunning || humanTurns.length === 0}
+                    onClick={() => {
+                      setHumanMatch(null);
+                      setHumanError(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6ccbc] bg-[#fffdf9] px-3 py-2 text-xs font-medium text-[#5b6478] hover:text-[#162436] cursor-pointer disabled:opacity-40"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset Counter</span>
+                  </button>
+                </div>
+              </div>
+
+              <NegotiationTape
+                turns={humanTurns}
+                isRunning={isRunning}
+                waitingForHuman={waitingForHuman}
+                latestSellerQuote={latestHumanSellerQuote}
+                humanError={humanError}
+                emptyHint={
+                  canRunLive
+                    ? "Click Start Turn 1 (Mama Titi) above to open bargaining. Her confidential floor stays redacted server-side until settlement."
+                    : "Read-only preview active — click Add BYOK Key above to play live against Mama Titi, or explore 31 real recorded matches in Causal Overview and Match Replay."
+                }
+                onHumanBid={(priceInput, message) =>
+                  postHumanStep({ humanBidPriceInput: priceInput, humanMessage: message })
+                }
+                onHumanAccept={() => postHumanStep({ humanAcceptLatestQuote: true })}
+                onHumanWalkAway={() => postHumanStep({ humanWalkAway: true })}
+              />
+            </div>
+
+            <div className="lg:col-span-5 lg:sticky lg:top-20">
+              <ObservabilityRail
+                match={humanMatch ?? activeMatch}
+                onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
+              />
+            </div>
+          </div>
+        )}
+      </main>
+
+      <LiveRunModal
+        open={liveModalOpen}
+        onClose={() => setLiveModalOpen(false)}
         items={items}
         models={models}
         selectedSku={selectedSku}
         harnessMode={harnessMode}
-        matchMode={matchMode}
         sellerModel={sellerModel}
         buyerModel={buyerModel}
         sellerThinkingLevel={sellerThinkingLevel}
+        serverKeyConfigured={serverKeyConfigured}
+        byokKey={byokKey}
         isRunning={isRunning}
-        isComplete={isComplete}
-        hasStarted={hasStarted}
-        waitingForHuman={waitingForHuman}
-        onSelectSku={(sku) => resetArena(sku)}
+        onChangeByokKey={setByokKey}
+        onSelectSku={handleSelectSku}
         onSelectHarness={setHarnessMode}
-        onSelectMatchMode={setMatchMode}
         onSelectSellerModel={setSellerModel}
         onSelectBuyerModel={setBuyerModel}
         onSelectSellerThinkingLevel={setSellerThinkingLevel}
         onAutoRunMatch={handleAutoRunMatch}
-        onStepNextTurn={() => postStep()}
-        onRunSideBySideDiff={handleRunSideBySideDiff}
-        onReset={() => resetArena()}
+        onRunSideBySideDiff={handleRunLiveDiff}
+        onStartHumanMatch={() => {
+          setHumanMatch(null);
+          setHumanError(null);
+          setActiveTab("play");
+        }}
       />
-
-      {/* Main Split Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-7">
-          <NegotiationTape
-            turns={turns}
-            isRunning={isRunning}
-            waitingForHuman={waitingForHuman}
-            latestSellerQuote={latestSellerQuote}
-            humanError={humanError}
-            onHumanBid={(priceInput, message) =>
-              postStep({ humanBidPriceInput: priceInput, humanMessage: message })
-            }
-            onHumanAccept={() => postStep({ humanAcceptLatestQuote: true })}
-            onHumanWalkAway={() => postStep({ humanWalkAway: true })}
-          />
-        </div>
-
-        <div className="lg:col-span-5">
-          <TelemetryCharts match={activeMatch} comparisonPair={comparisonPair} />
-        </div>
-      </div>
-
-      {/* Verified Sentry Benchmark & Causal Ablation Snapshot */}
-      <BenchmarkDrawer
-        benchmark={benchmark}
-        ablation={ablation}
-        onLoadMatch={handleLoadBenchmarkMatch}
-      />
-    </main>
+    </div>
   );
 }

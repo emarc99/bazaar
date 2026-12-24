@@ -20,6 +20,8 @@ interface NegotiationTapeProps {
   waitingForHuman: boolean;
   latestSellerQuote?: number;
   humanError: string | null;
+  emptyHint?: string;
+  headerRight?: React.ReactNode;
   onHumanBid: (priceInput: string, message: string) => void;
   onHumanAccept: () => void;
   onHumanWalkAway: () => void;
@@ -91,6 +93,8 @@ export function NegotiationTape({
   waitingForHuman,
   latestSellerQuote,
   humanError,
+  emptyHint,
+  headerRight,
   onHumanBid,
   onHumanAccept,
   onHumanWalkAway,
@@ -107,31 +111,32 @@ export function NegotiationTape({
   }
 
   return (
-    <section className="rounded-xl border border-[#e4dccf] bg-[#fffdf8] p-4 sm:p-5 shadow-xs flex flex-col">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e4dccf]">
+    <section className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] p-4 sm:p-5 shadow-xs flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e3d8c5]">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d95d39]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c8553d] font-semibold">
             Stall Dialogue &amp; Tool Execution Tape
           </span>
-          <h2 className="text-xl text-[#14213d]" style={{ fontFamily: "var(--font-serif)" }}>
-            Balogun Counter Ledger
+          <h2 className="text-xl text-[#162436]" style={{ fontFamily: "var(--font-serif)" }}>
+            Balogun Counter Transcript
           </h2>
         </div>
-        <span className="font-mono text-xs px-2 py-1 rounded bg-[#faf6ef] border border-[#e4dccf] text-[#5b6478]">
-          {turns.length} {turns.length === 1 ? "turn" : "turns"}
-        </span>
+        <div className="flex items-center gap-2">
+          {headerRight}
+          <span className="font-mono text-[11px] px-2 py-1 rounded-md bg-[#f6efe2] border border-[#e3d8c5] text-[#5b6478] whitespace-nowrap">
+            {turns.length} {turns.length === 1 ? "turn" : "turns"}
+          </span>
+        </div>
       </div>
 
       {turns.length === 0 ? (
         <div className="py-12 px-4 text-center space-y-2">
           <p className="font-mono text-xs uppercase tracking-widest text-[#5b6478]">
-            Counter Empty
+            Counter Ready
           </p>
           <p className="text-sm text-[#5b6478] max-w-md mx-auto">
-            Click <strong className="text-[#14213d]">Auto-Run Full Match</strong> or{" "}
-            <strong className="text-[#14213d]">Run v1 vs v2 Side-by-Side Diff</strong> above to
-            stream real agent negotiations and inspect live Sentry tool spans, floor leaks, and
-            token burn.
+            {emptyHint ??
+              "Pick any harness mode above or load a recorded trace from Multi-SKU & Models to inspect turn-by-turn dialogue, tool calls, and token burn."}
           </p>
         </div>
       ) : (

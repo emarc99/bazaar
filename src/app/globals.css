@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #faf6ef;
-  --paper-card: #fffdf8;
-  --ink: #14213d;
+  --paper: #f6efe2;
+  --paper-card: #fffdf9;
+  --ink: #162436;
   --muted: #5b6478;
-  --terracotta: #d95d39;
-  --indigo: #14213d;
-  --emerald: #1b7f5a;
-  --border: #e4dccf;
+  --terracotta: #c8553d;
+  --indigo: #162436;
+  --emerald: #1f7a6b;
+  --violet: #6c5fc7;
+  --border: #e3d8c5;
 }
 
 body {
@@ -19,4 +20,5 @@ body {
 
 code, pre, .font-mono {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
 }

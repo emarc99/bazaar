@@ -10,7 +10,7 @@ Sentry.init({
   release: process.env.NEXT_PUBLIC_SENTRY_RELEASE ?? "bazaar@2.0.0",
   integrations: [
     Sentry.replayIntegration(),
-    Sentry.feedbackIntegration({ colorScheme: "system" }),
+    Sentry.feedbackIntegration({ colorScheme: "light", autoInject: false }),
     Sentry.consoleLoggingIntegration(),
   ],
   replaysSessionSampleRate: 0.1,
