@@ -24,9 +24,13 @@
 
 ---
 
+![BAZAAR Causal Overview and hierarchical Sentry span waterfall](docs/screenshots/01-bazaar-benchmark-overview.png)
+
 ## Verified Live Telemetry (`emarc99/bazaar`)
 
 ### 1. 20-Match 4-Way Causal Ablation (`src/data/ablation-results.json`)
+
+![Context isolation cut tokens 45% but raised naive parser failures from 25.6% to 43.9%](docs/visuals/01_bazaar_ablation_interaction.png)
 
 `ankara-hollandaise-6yd` · `gemini-3.1-flash-lite` · `maxRounds: 3` · `5` trials × `4` configs:
 
@@ -47,6 +51,8 @@
 - **Cross-model / thinking** (`ankara-hollandaise-6yd`, `v2-hardened`): `gemini-3-flash-preview` default (`1,766` Seller R1 tok, `57d32e9a...`) vs. `thinkingLevel: "minimal"` (`1,299` Seller R1 tok, `-26.4%`, `93ef4c6a...`), all settling at `₦28,500`.
 
 ### 3. On-Span-End Verification Trace (`docs/screenshots/11-sentry-trace-onspanend-error-propagation.png`)
+
+![Unwrapping ai@7 tool-error payloads in onSpanEnd propagates errors to parent agent spans](docs/visuals/02_sentry_ai7_onspanend_flow.png)
 
 - **Before unwrap fix** (`331c975c9ed34bc0bd735a829fa2630d`): `execute_tool quote_offer` had `span.status: error`, but parent `gen_ai.invoke_agent` (`8cd9fba3f7d1aab9`) stayed `status: ok`, root `POST /api/haggle/match` stayed `status: ok`, and `agent.error_type` was absent.
 - **After unwrap fix** (`49342ecdb91a4374a74131a8040f60ef`): `execute_tool quote_offer`, `gen_ai.invoke_agent` (`93e2904205095e01`), and root `POST /api/haggle/match` (`a19ca261b58bea0e`) all report `status: error` and `agent.error_type: PriceParseError` while HTTP stays `200`.

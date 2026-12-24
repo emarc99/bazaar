@@ -1,5 +1,5 @@
 ---
-**Proposed DEV Title:** BAZAAR: Tracing two opposing LLM agents with Sentry caught an ai@7 onSpanEnd bug, a 25%→44% parser trap, and an 80% sampling drop
+**Proposed DEV Title:** BAZAAR: Tracing two opposing LLM agents with Sentry caught an ai@7 onSpanEnd bug, a 25% to 44% parser trap, and an 80% sampling drop
 **Proposed Tags:** `devchallenge`, `sentrychallenge`, `ai`, `nextjs`
 ---
 
@@ -17,18 +17,8 @@ To keep controlled tests separate from real bugs: **`v1-naive` is a deliberate f
 
 The app supports Agent vs. Agent runs across all four harnesses, a side-by-side comparison drawer, live **You vs. Mama Titi** counter-bidding (where Seller's `sellerPrivateMemo` stays redacted server-side until escrow closes), and a **read-only fallback** for hosted deployments with optional memory-only BYOK (`x-gemini-api-key`) so visitors can browse all 31 committed matches without a server key.
 
-```mermaid
-flowchart LR
-  UI["Balogun Counter UI / Match & Step API (Node.js Runtime)"] --> Span["bazaar.match & bazaar.turn + Sentry.setConversationId"]
-  Span --> Seller["Mama Titi · Seller · generateText (prepareStep)"]
-  Span --> Buyer["Tunde · Buyer · generateText (prepareStep)"]
-  Seller --> ToolsS["check_stall_ledger · quote_offer · accept_buyer_bid"]
-  Buyer --> ToolsB["check_street_survey · counter_bid · accept_seller_quote"]
-  ToolsS --> Sentry["Sentry emarc99/bazaar (Dedupe off + onSpanStart + onSpanEnd)"]
-  ToolsB --> Sentry
-  Seller --> Referee["Escrow Referee · evaluateSettlement"]
-  Buyer --> Referee
-```
+![Unwrapping ai@7 tool-error payloads in onSpanEnd propagates errors to parent agent spans](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/visuals/02_sentry_ai7_onspanend_flow.png)
+*Sources: `src/sentry.server.config.ts`, `@sentry/server-utils@11.27.0`, traces `331c975c` and `49342ecd`.*
 
 ## Demo
 
@@ -46,6 +36,8 @@ npm run build && npx next start
 ```
 
 Open `http://localhost:3000` to browse the 20-match causal ablation and 11-match multi-SKU / cross-model benchmark right away, or run live negotiations if `GOOGLE_GENERATIVE_AI_API_KEY` is set (or entered in the memory-only BYOK field).
+
+![BAZAAR 4-way causal ablation dashboard and hierarchical Sentry span waterfall](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/01-bazaar-benchmark-overview.png)
 
 ![v1-naive floor leak and tool parse error inside the arena UI](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/02-bazaar-v1-naive-leak-and-crash.png)
 
@@ -135,6 +127,9 @@ onSpanEnd(span, call, result) {
 
 *\*`v1-naive` (`373.7s`, `231.0s`) and `isolation-only` (`468.9s`, `143.4s`) caught upstream free-tier Gemini retry spikes during the Dec 23 run, so average latency reflects upstream variance as well as extra tool retries — see Limitations.*
 
+![Context isolation cut tokens 45% but raised naive parser failures from 25.6% to 43.9%](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/visuals/01_bazaar_ablation_interaction.png)
+*Sources: `src/data/ablation-results.json` (20 live matches, `ankara-hollandaise-6yd`, `gemini-3.1-flash-lite`).*
+
 The useful finding from separating the two toggles is the interaction: **`parser-only`** removes all tool crashes (`25.6% → 0.0%`) and cuts tokens by `21.2%`, yet does nothing about floor leaks (`5/5`) or Seller margin (`11.1%`). **`isolation-only`** removes all floor leaks (`5/5 → 0/5`) and lifts Seller margin (`11.1% → 16.9%`), **but hiding Seller's reserve stretches the negotiation into more turns and pushes naive-parser tool failures UP from `25.6%` (`10/39`) to `43.9%` (`18/41`)**. Only combining both fixes (`v2-hardened`) delivers `0/24` tool failures, `0/5` leaks, `16.9%` margin, and `7,988` avg tokens (`-62.4%`).
 
 **4-SKU sweep** (`gemini-3.1-flash-lite`, `n=1` per SKU — [`src/data/benchmark-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/benchmark-results.json)):
@@ -219,6 +214,6 @@ Additional screenshots (`01`, `01b`, `04`, `05b`, `06` Tool Details with `53` er
 
 ## Agent Session
 
-`[TODO_BEFORE_PUBLISH: Optional — export curated Antigravity session transcript and embed via {% agent_session <slug> %}]`
+Curated build session transcript can be published and embedded via DEV's Agent Sessions uploader before final submission; the key debugging pivot (`@sentry/server-utils@11.27.0` `onSpanEnd` inspection + `extractSpanError(result)`) is reproduced verbatim in code and traces above.
 
 *AI assistance disclosure: Antigravity helped write and test the code, inspect `@sentry/server-utils` source files, and draft this write-up. Every metric and trace ID reported above comes directly from [`src/data/ablation-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/ablation-results.json), [`src/data/benchmark-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/benchmark-results.json), and live Sentry traces in `emarc99/bazaar`.*
