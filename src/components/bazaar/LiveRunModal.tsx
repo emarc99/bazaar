@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   ArrowLeftRight,
   KeyRound,
@@ -71,14 +71,28 @@ export function LiveRunModal({
   onRunSideBySideDiff,
   onStartHumanMatch,
 }: LiveRunModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const byokInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    requestAnimationFrame(() => {
+      if (!serverKeyConfigured && byokInputRef.current) {
+        byokInputRef.current.focus();
+      } else {
+        closeBtnRef.current?.focus();
+      }
+    });
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      prevFocus?.focus?.();
+    };
+  }, [open, onClose, serverKeyConfigured]);
 
   if (!open) return null;
 
@@ -96,7 +110,7 @@ export function LiveRunModal({
         aria-modal="true"
         aria-labelledby="live-run-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] shadow-xl overflow-hidden"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] shadow-xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#e3d8c5] px-5 py-4">
           <div>
@@ -112,10 +126,11 @@ export function LiveRunModal({
             </h2>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close Live Run modal"
-            className="rounded-lg border border-[#e3d8c5] p-1.5 text-[#5b6478] hover:text-[#162436] hover:bg-[#f6efe2] cursor-pointer"
+            className="rounded-lg border border-[#e3d8c5] p-2 text-[#5b6478] hover:text-[#162436] hover:bg-[#f6efe2] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#162436]/40"
           >
             <X className="w-4 h-4" />
           </button>
@@ -149,13 +164,14 @@ export function LiveRunModal({
                 )}
               </div>
               <input
+                ref={byokInputRef}
                 id="byok-key-input"
                 type="password"
                 value={byokKey}
                 onChange={(e) => onChangeByokKey(e.target.value)}
                 placeholder="Paste your Gemini API key (memory-only, never saved)"
                 autoComplete="off"
-                className="w-full rounded-lg border border-[#d6ccbc] bg-white px-3 py-2 font-mono text-xs text-[#162436] placeholder:text-[#5b6478]/70"
+                className="w-full rounded-lg border border-[#d6ccbc] bg-white px-3 py-2 font-mono text-xs text-[#162436] placeholder:text-[#5b6478]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#162436]/40"
               />
               <p className="text-[11px] text-[#5b6478] leading-snug">
                 This public demo runs read-only over 31 committed Sentry traces so no shared quota

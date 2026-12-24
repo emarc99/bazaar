@@ -672,6 +672,7 @@ export function ObservabilityRail({
                     {/* Selectable gen_ai.invoke_agent row */}
                     <button
                       type="button"
+                      aria-expanded={turnSelected}
                       onClick={() =>
                         setSelectedSpan(
                           turnSelected
@@ -679,7 +680,7 @@ export function ObservabilityRail({
                             : { kind: "turn", convId: match.conversationId, key: turnKey, turn }
                         )
                       }
-                      className={`w-full grid grid-cols-12 items-center gap-1.5 py-[2px] px-1 -mx-1 rounded text-left transition-colors cursor-pointer ${
+                      className={`w-full grid grid-cols-12 items-center gap-1.5 py-[2px] px-1 -mx-1 rounded text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6c5fc7]/50 ${
                         turnSelected
                           ? "bg-[#6c5fc7]/12 ring-1 ring-[#6c5fc7]/35"
                           : "hover:bg-[#e3d8c5]/35"
@@ -759,6 +760,7 @@ export function ObservabilityRail({
 
                               <button
                                 type="button"
+                                aria-expanded={toolSelected}
                                 onClick={() =>
                                   setSelectedSpan(
                                     toolSelected
@@ -772,7 +774,7 @@ export function ObservabilityRail({
                                         }
                                   )
                                 }
-                                className={`w-full grid grid-cols-12 items-center gap-1.5 py-[1px] px-1 -mx-1 rounded text-left transition-colors cursor-pointer ${
+                                className={`w-full grid grid-cols-12 items-center gap-1.5 py-[1px] px-1 -mx-1 rounded text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6c5fc7]/50 ${
                                   toolSelected
                                     ? "bg-[#6c5fc7]/12 ring-1 ring-[#6c5fc7]/35"
                                     : failed

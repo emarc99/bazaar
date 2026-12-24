@@ -90,7 +90,8 @@ function NairaTugOfWar({
       </div>
 
       {/* Precision ruler gauge */}
-      <div className="relative pt-10 pb-11 px-2">
+      <div className="overflow-x-auto">
+      <div className="relative pt-10 pb-11 px-4 sm:px-2 min-w-[320px]">
         <div className="relative h-2.5 rounded-full bg-[#e3d8c5]/80">
           {/* Intermediate precision ruler tick marks */}
           {[12.5, 25, 37.5, 50, 62.5, 75, 87.5].map((tickPct) => (
@@ -192,6 +193,7 @@ function NairaTugOfWar({
           </div>
         </div>
       </div>
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[10px] text-[#5b6478] inline-flex items-center gap-1.5">
@@ -247,18 +249,18 @@ export function CausalOverview({
           </div>
 
           {/* 2x2 Grid with Axis Headers */}
-          <div className="grid grid-cols-[58px_1fr_1fr] gap-3 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-[58px_1fr_1fr] gap-3 items-stretch">
             {/* Corner spacer + column labels */}
-            <div />
-            <div className="text-center font-mono text-[11px] text-[#5b6478]">
+            <div className="hidden sm:block" />
+            <div className="hidden sm:block text-center font-mono text-[11px] text-[#5b6478]">
               Parser: <strong className="text-[#162436]">Naive</strong>
             </div>
-            <div className="text-center font-mono text-[11px] text-[#5b6478]">
+            <div className="hidden sm:block text-center font-mono text-[11px] text-[#5b6478]">
               Parser: <strong className="text-[#162436]">Hardened</strong>
             </div>
 
             {/* Row 1: Context Shared */}
-            <div className="flex flex-col justify-center font-mono text-[10px] text-[#5b6478] leading-tight">
+            <div className="hidden sm:flex flex-col justify-center font-mono text-[10px] text-[#5b6478] leading-tight">
               <span>Context:</span>
               <strong className="text-[#162436]">Shared</strong>
             </div>
@@ -273,8 +275,9 @@ export function CausalOverview({
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => onSelectQuadrant(mode, 0)}
-                  className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#162436]/30 ${
+                  className={`text-left rounded-xl border-2 p-4 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#162436]/40 ${
                     selected
                       ? "border-[#162436] bg-[#faf5ec] shadow-sm"
                       : "border-[#e3d8c5] bg-[#fffdf9] hover:border-[#b9ae9a]"
@@ -332,7 +335,7 @@ export function CausalOverview({
             })}
 
             {/* Row 2: Context Isolated */}
-            <div className="flex flex-col justify-center font-mono text-[10px] text-[#5b6478] leading-tight">
+            <div className="hidden sm:flex flex-col justify-center font-mono text-[10px] text-[#5b6478] leading-tight">
               <span>Context:</span>
               <strong className="text-[#162436]">Isolated</strong>
             </div>
@@ -349,8 +352,9 @@ export function CausalOverview({
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => onSelectQuadrant(mode, 0)}
-                  className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer focus:outline-none ${
+                  className={`text-left rounded-xl border-2 p-4 transition-colors cursor-pointer focus:outline-none ${
                     isIso
                       ? selected
                         ? "border-[#c8553d] bg-[#fef7f5] shadow-sm focus-visible:ring-2 focus-visible:ring-[#c8553d]/35"
@@ -443,8 +447,9 @@ export function CausalOverview({
                     <button
                       key={m.conversationId}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => onSelectQuadrant(selectedMode, idx)}
-                      className={`rounded-md border px-2 py-1 font-mono text-[10px] cursor-pointer whitespace-nowrap ${
+                      className={`rounded-md border px-2.5 py-1.5 font-mono text-[10px] cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#162436]/40 ${
                         isActive
                           ? "border-[#162436] bg-[#162436] text-[#fffdf9]"
                           : "border-[#d6ccbc] bg-[#f6efe2]/60 text-[#162436] hover:bg-[#ebe1d0]"

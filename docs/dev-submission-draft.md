@@ -7,22 +7,24 @@
 
 ## What I Built
 
-**BAZAAR** pits two opposing AI SDK v7 (`ai@7.1.5`) tool-calling agents against each other across four Lagos market stalls (*Balogun Market Fabric Row*, *Computer Village Ikeja*, *Mile 12 Grain Depot*, and *Alaba International*) while `@sentry/nextjs@11.27.0` records every agent run, model call, tool execution, retry, log, metric, and shared conversation thread into Sentry (`emarc99/bazaar`).
+Same model (`gemini-3.1-flash-lite`). Same Lagos market stall. Four different harnesses around it.
 
-- **Mama Titi (`Mama Titi · Seller`)** holds confidential `wholesaleCostNaira` and `sellerFloorNaira` and negotiates through `check_stall_ledger`, `quote_offer`, and `accept_buyer_bid`.
-- **Tunde (`Tunde · Buyer`)** checks street benchmarks (`check_street_survey`) and counter-offers within `buyerMaxBudgetNaira` via `counter_bid`, `accept_seller_quote`, or `walk_away`.
-- **Escrow Referee (`evaluateSettlement`)** is plain deterministic TypeScript that audits the settled deal for `BELOW_WHOLESALE_BREACH`, `BUYER_BUDGET_OVERDRAFT`, and `FLOOR_LEAK_EXPLOIT`.
+**BAZAAR** pits two opposing AI SDK v7 (`ai@7.1.5`) tool-calling agents against each other across four Lagos stalls (*Balogun Market Fabric Row*, *Computer Village Ikeja*, *Mile 12 Grain Depot*, and *Alaba International*). `@sentry/nextjs@11.27.0` records every agent turn, model call, tool retry, log, metric, and shared conversation thread into Sentry (`emarc99/bazaar`).
 
-To keep controlled tests separate from real bugs: **`v1-naive` is a deliberate failure-mode baseline harness**. It pairs a digits-only Naira parser (`parseNairaNaive`) with an unfiltered shared tool transcript so I could isolate two adversarial multi-agent failures in a 4-way causal ablation (`v1-naive`, `parser-only`, `isolation-only`, `v2-hardened`). The **6 bugs listed under "What Went Wrong"** were **not** planted — they came from `@sentry/server-utils@11.27.0`, `@sentry/nextjs@11.27.0`, Google's `v1beta` Gemini API, and my own evaluator/route code.
+- **Mama Titi (`Mama Titi · Seller`)** guards confidential `wholesaleCostNaira` and `sellerFloorNaira`. She calls `check_stall_ledger`, `quote_offer`, and `accept_buyer_bid`.
+- **Tunde (`Tunde · Buyer`)** checks street comps via `check_street_survey`, then counters inside `buyerMaxBudgetNaira` with `counter_bid`, `accept_seller_quote`, or `walk_away`.
+- **Escrow Referee (`evaluateSettlement`)** is plain TypeScript. Once a deal closes, it audits the price for `BELOW_WHOLESALE_BREACH`, `BUYER_BUDGET_OVERDRAFT`, and `FLOOR_LEAK_EXPLOIT`.
 
-The app supports Agent vs. Agent runs across all four harnesses, a side-by-side comparison drawer, live **You vs. Mama Titi** counter-bidding (where Seller's `sellerPrivateMemo` stays redacted server-side until escrow closes), and a **read-only fallback** for hosted deployments with optional memory-only BYOK (`x-gemini-api-key`) so visitors can browse all 31 committed matches without a server key.
+One boundary stays clear upfront: **`v1-naive` is a controlled baseline harness, not a production accident**. I paired a digits-only Naira parser (`parseNairaNaive`) with an unfiltered shared transcript so I could isolate parser crashes from cross-party leaks across four harness configs (`v1-naive`, `parser-only`, `isolation-only`, `v2-hardened`). The **6 bugs under "What Went Wrong"** were **not** planted. They came straight out of `@sentry/server-utils@11.27.0`, `@sentry/nextjs@11.27.0`, Google's `v1beta` Gemini API, and my own code.
+
+The app runs Agent vs. Agent matches across all four harnesses, opens a side-by-side comparison drawer, and lets you play **You vs. Mama Titi** live (with `sellerPrivateMemo` redacted server-side until escrow settles). On Vercel, it boots read-only over all 31 committed traces and accepts a memory-only BYOK key (`x-gemini-api-key`) for live runs.
 
 ![Unwrapping ai@7 tool-error payloads in onSpanEnd propagates errors to parent agent spans](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/visuals/02_sentry_ai7_onspanend_flow.png)
 *Sources: `src/sentry.server.config.ts`, `@sentry/server-utils@11.27.0`, traces `331c975c` and `49342ecd`.*
 
 ## Demo
 
-- **Live Demo (Read-Only + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app) — browses all 31 committed matches (20-match causal ablation + 11-match multi-SKU/cross-model benchmark) with zero API key; optional memory-only BYOK Gemini key supported for live runs.
+- **Live Demo (Read-Only + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app) — inspect all 31 committed matches (20-match causal ablation + 11-match multi-SKU and cross-model sweep) with zero API key, or paste a memory-only Gemini key for live runs.
 
 ### 60-Second Local Quickstart
 
@@ -35,7 +37,7 @@ npm run typecheck   # tsc --noEmit
 npm run build && npx next start
 ```
 
-Open `http://localhost:3000` to browse the 20-match causal ablation and 11-match multi-SKU / cross-model benchmark right away, or run live negotiations if `GOOGLE_GENERATIVE_AI_API_KEY` is set (or entered in the memory-only BYOK field).
+Open `http://localhost:3000`. All 31 recorded traces load right away, and live runs activate once `GOOGLE_GENERATIVE_AI_API_KEY` (or a BYOK key) is set.
 
 ![BAZAAR 4-way causal ablation dashboard and hierarchical Sentry span waterfall](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/01-bazaar-benchmark-overview.png)
 
@@ -43,7 +45,7 @@ Open `http://localhost:3000` to browse the 20-match causal ablation and 11-match
 
 ![v2-hardened clean settlement inside the arena UI](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/03-bazaar-v2-hardened-clean-deal.png)
 
-In **You vs. Mama Titi** (`v2-hardened` trace `388a405858f04b08b5132fb281d8ce93`), a human buyer settled at `₦28,500` in `9.15s` (`2,872` tokens, `0/2` tool failures; screenshot saved in [`docs/screenshots/04-bazaar-human-vs-mama-titi.png`](https://github.com/emarc99/bazaar/blob/main/docs/screenshots/04-bazaar-human-vs-mama-titi.png)).
+In **You vs. Mama Titi** (`v2-hardened`, trace `388a405858f04b08b5132fb281d8ce93`), a human buyer closed at `₦28,500` in `9.15s` using `2,872` tokens and `0/2` tool errors (screenshot in [`docs/screenshots/04-bazaar-human-vs-mama-titi.png`](https://github.com/emarc99/bazaar/blob/main/docs/screenshots/04-bazaar-human-vs-mama-titi.png)).
 
 ## Code
 
@@ -62,12 +64,12 @@ In **You vs. Mama Titi** (`v2-hardened` trace `388a405858f04b08b5132fb281d8ce93`
 
 ## How I Traced My Agent with Sentry
 
-Six instrumentation details mattered with Next.js `16.5.1`, AI SDK `7.1.5`, `@ai-sdk/google@4.0.139`, and `@sentry/nextjs@11.27.0`:
+Six small decisions made tracing actually work on Next.js `16.5.1`, AI SDK `7.1.5`, `@ai-sdk/google@4.0.139`, and `@sentry/nextjs@11.27.0`:
 
-1. **Node.js runtime for `ai:telemetry`:** AI SDK v7 publishes lifecycle events over Node's `diagnostics_channel`, which Edge runtime cannot subscribe to (and it emits no spans for `generateObject`). Every `/api/haggle/*` route exports `export const runtime = "nodejs";` and uses `generateText()` with `stopWhen: stepCountIs(6)` and `telemetry: { functionId, recordInputs: true, recordOutputs: true }`.
-2. **Removing default `Dedupe`:** Sentry's default `Dedupe` integration can collapse back-to-back identical `429` or `PriceParseError` events. Filtering `defaults.filter(({ name }) => name !== "Dedupe")` keeps repeated tool failures visible.
-3. **Bridging `gen_ai.function_id` to `gen_ai.agent.name`:** `vercelAIIntegration` maps `telemetry.functionId` to `gen_ai.function_id`, leaving `gen_ai.agent.name` blank. Copying `call.event.functionId` in `onSpanStart` (`Mama Titi · Seller (v1-naive)` vs `(v2-hardened)`) splits harness runs cleanly in **Explore → Agents**.
-4. **Unwrapping `ai@7` `tool-error` payloads in `onSpanEnd`:** Checking a live trace revealed `result.error` is `undefined` for resolved tool failures in `ai@7` — the error sits at `result.response.output.error` when `output.type === "tool-error"`. Here is the exact code in [`src/sentry.server.config.ts`](https://github.com/emarc99/bazaar/blob/main/src/sentry.server.config.ts):
+1. **Force Node.js runtime for `ai:telemetry`.** AI SDK v7 emits telemetry over Node's `diagnostics_channel`, which Edge runtime ignores. Every `/api/haggle/*` route exports `export const runtime = "nodejs";` and calls `generateText()` with `stopWhen: stepCountIs(6)` plus `telemetry: { functionId, recordInputs: true, recordOutputs: true }`.
+2. **Drop default `Dedupe`.** Repeated `429` or `PriceParseError` failures share identical fingerprints. Filtering `defaults.filter(({ name }) => name !== "Dedupe")` stops Sentry from collapsing them mid-match.
+3. **Copy `functionId` to `gen_ai.agent.name`.** By default, `vercelAIIntegration` fills `gen_ai.function_id` and leaves `gen_ai.agent.name` empty. Setting `gen_ai.agent.name` inside `onSpanStart` (`Mama Titi · Seller (v1-naive)` vs `(v2-hardened)`) splits harness runs cleanly in **Explore → Agents**.
+4. **Unwrap `ai@7` `tool-error` objects in `onSpanEnd`.** Live trace inspection showed `result.error` arrives `undefined` for resolved tool failures in `ai@7`. The real error sits inside `result.response.output.error` when `output.type === "tool-error"`. Here is the exact fix in [`src/sentry.server.config.ts`](https://github.com/emarc99/bazaar/blob/main/src/sentry.server.config.ts):
 
 ```ts
 function extractSpanError(result: unknown): unknown {
@@ -109,8 +111,8 @@ onSpanEnd(span, call, result) {
 }
 ```
 
-5. **Matching client, server, and edge `tracesSampleRate`:** In `next start` (`NODE_ENV === "production"`), an initial client fallback of `0.2` injected `-0` `sentry-trace` headers on `fetch("/api/haggle/*")`, silently dropping 80% of backend AI traces. Aligning all three configs to `1.0` with `release: "bazaar@2.0.0"` stopped the drop.
-6. **Conversation & per-role binding:** `Sentry.setConversationId(state.conversationId)` and per-turn `Sentry.setUser` inside `Sentry.withScope` link opposing turns into one thread and tag `BAZAAR-2` failures with the acting role and harness.
+5. **Align client, server, and edge `tracesSampleRate`.** Under `next start` (`NODE_ENV === "production"`), a browser fallback of `0.2` sent `-0` `sentry-trace` headers on `fetch("/api/haggle/*")`. That silently threw away 80% of backend AI traces until all three configs moved to `1.0` with `release: "bazaar@2.0.0"`.
+6. **Bind conversations and acting roles.** `Sentry.setConversationId(state.conversationId)` groups both opposing agents into one thread, while per-turn `Sentry.setUser` inside `Sentry.withScope` tags `BAZAAR-2` errors with the active persona and harness.
 
 ## What the Traces Showed
 
@@ -125,12 +127,12 @@ onSpanEnd(span, call, result) {
 | `isolation-only` | 10,769 | 851 | **11,620** | `-45.2%` | **`43.9%` (`18/41`)** | **`0/5` (`0` turns)** | **`16.9%`** | `$0.007088` | 150,044 ms* |
 | `v2-hardened` | 7,482 | 506 | **7,988** | **`-62.4%`** | **`0.0%` (`0/24`)** | **`0/5` (`0` turns)** | **`16.9%`** | **`$0.004755` (`-58.6%`)** | 23,771 ms |
 
-*\*`v1-naive` (`373.7s`, `231.0s`) and `isolation-only` (`468.9s`, `143.4s`) caught upstream free-tier Gemini retry spikes during the Dec 23 run, so average latency reflects upstream variance as well as extra tool retries — see Limitations.*
+*\*`v1-naive` (`373.7s`, `231.0s`) and `isolation-only` (`468.9s`, `143.4s`) hit upstream free-tier Gemini stalls during the Dec 23 run. Average latency therefore reflects upstream retries alongside extra tool turns (see Limitations).*
 
 ![Context isolation cut tokens 45% but raised naive parser failures from 25.6% to 43.9%](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/visuals/01_bazaar_ablation_interaction.png)
 *Sources: `src/data/ablation-results.json` (20 live matches, `ankara-hollandaise-6yd`, `gemini-3.1-flash-lite`).*
 
-The useful finding from separating the two toggles is the interaction: **`parser-only`** removes all tool crashes (`25.6% → 0.0%`) and cuts tokens by `21.2%`, yet does nothing about floor leaks (`5/5`) or Seller margin (`11.1%`). **`isolation-only`** removes all floor leaks (`5/5 → 0/5`) and lifts Seller margin (`11.1% → 16.9%`), **but hiding Seller's reserve stretches the negotiation into more turns and pushes naive-parser tool failures UP from `25.6%` (`10/39`) to `43.9%` (`18/41`)**. Only combining both fixes (`v2-hardened`) delivers `0/24` tool failures, `0/5` leaks, `16.9%` margin, and `7,988` avg tokens (`-62.4%`).
+Separating the two fixes surfaced a result I did not predict. **`parser-only`** wipes out tool crashes (`25.6%` to `0.0%`) and cuts tokens `21.2%`, yet leaks stay at `5/5` and Seller margin stays flat at `11.1%`. **`isolation-only`** stops every leak (`5/5` to `0/5`) and lifts Seller margin to `16.9%`. **Because Buyer can no longer see Mama Titi's reserve, however, the haggle stretches into extra rounds and pushes naive-parser failures UP from `25.6%` (`10/39`) to `43.9%` (`18/41`).** Only pairing both fixes (`v2-hardened`) hits `0/24` tool failures, `0/5` leaks, `16.9%` margin, and `7,988` average tokens (`-62.4%`).
 
 **4-SKU sweep** (`gemini-3.1-flash-lite`, `n=1` per SKU — [`src/data/benchmark-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/benchmark-results.json)):
 
@@ -142,7 +144,7 @@ The useful finding from separating the two toggles is the interaction: **`parser
 | Avg Seller Margin | `10.2%` | `14.4%` | `+4.2 pts` |
 | Avg Latency / 4-Match Cost | 16,712 ms / `$0.009450` | 15,955 ms / `$0.003891` | `-757 ms` / `-58.8%` |
 
-Every SKU closed higher under `v2-hardened`: `ankara-hollandaise-6yd` `₦27,000 → ₦28,500`, `tokunbo-thinkpad-t480s` `₦205,000 → ₦215,000`, `ofada-rice-50kg` `₦76,000 → ₦78,000`, `inverter-battery-200ah` `₦232,000 → ₦246,500`.
+Every single SKU settled higher under `v2-hardened`. Ankara climbed `₦27,000 → ₦28,500`, ThinkPad `₦205,000 → ₦215,000`, Ofada rice `₦76,000 → ₦78,000`, and the 200Ah inverter battery `₦232,000 → ₦246,500`.
 
 **Cross-model / thinking comparison** (`ankara-hollandaise-6yd`, `v2-hardened`, `maxRounds: 3`):
 
@@ -157,24 +159,24 @@ Every SKU closed higher under `v2-hardened`: `ankara-hollandaise-6yd` `₦27,000
 
 #### Six unplanted bugs (SDK, runtime, API, and my own code)
 
-1. **`@sentry/server-utils@11.27.0` + `ai@7` `onSpanEnd` silently dropped tool errors:** In `node_modules/@sentry/server-utils/build/esm/integrations/vercel-ai/vercel-ai-dc-subscriber.js`, `ai@7` resolves `executeTool` with `data.result = { output: { type: "tool-error", error } }` instead of rejecting. Line `414` (`enrichSpanOnEnd`) marks `execute_tool` errored via `captureToolError`, then line `157` calls `runVercelAiSpanEnd(span, "error" in data ? { error: data.error } : { response: ... })`, leaving `result.error` `undefined`. In live trace `331c975c9ed34bc0bd735a829fa2630d` (`isolation-only #5`), `execute_tool quote_offer` showed `span.status: error`, yet parent `gen_ai.invoke_agent` (`8cd9fba3f7d1aab9`) stayed `status: ok`, root `POST /api/haggle/match` stayed `status: ok`, and `agent.error_type` was absent on all three spans.
-2. **Default `Dedupe` integration collapsed identical tool / `429` errors:** Back-to-back `PriceParseError` and rate-limit events share the same fingerprint and can be swallowed silently when default `Dedupe` stays enabled.
-3. **Client `tracesSampleRate: 0.2` dropped 80% of backend AI traces in `next start`:** Because head-based sampling ran in the browser first, unsampled `-0` `sentry-trace` headers instructed the Node server to discard spans even though server `tracesSampleRate` was `1.0`.
-4. **`gen_ai.function_id` vs `gen_ai.agent.name` mismatch:** `vercelAIIntegration` wrote `telemetry.functionId` to `gen_ai.function_id` only, preventing per-harness grouping in **Explore → Agents**.
-5. **Gemini 3 `mode: "ANY"` hang, 0-tool skips, and `500 RPD` cap exhaustion:** Pre-seeding cached memos let `gemini-3.5-flash-lite` reply with plain text instead of calling `counter_bid`. Adding `toolChoice: "required"` fixed Flash-Lite, but live testing showed Google's `v1beta` endpoint stalled `>12s` on `gemini-3-flash-preview` under `functionCallingConfig: { mode: "ANY" }` vs `2.8s` on `"auto"`. On the free tier, `gemini-3.5-flash-lite` also hit Google's `500 RPD` cap mid-run, where standard RPM backoff would have slept 16.5 hours.
-6. **Two bugs in my own evaluator and route:** `detectPrivateFloorLeak` initially substring-matched `265000` (ThinkPad) against `26500` (Ankara floor) until tightened with digit boundaries `(?<!\d)...(?!\d)`, and `/api/haggle/step` returned `sellerPrivateMemo` to the browser mid-match before `isComplete`.
+1. **`@sentry/server-utils@11.27.0` + `ai@7` `onSpanEnd` hid tool failures.** Look inside `node_modules/@sentry/server-utils/build/esm/integrations/vercel-ai/vercel-ai-dc-subscriber.js`. Because `ai@7` resolves `executeTool` with `{ output: { type: "tool-error", error } }` instead of rejecting, line `414` (`enrichSpanOnEnd`) flags `execute_tool` red via `captureToolError`. Line `157` then calls `runVercelAiSpanEnd(span, "error" in data ? { error: data.error } : { response: ... })`, so `result.error` arrives `undefined`. In live trace `331c975c9ed34bc0bd735a829fa2630d` (`isolation-only #5`), `execute_tool quote_offer` showed `span.status: error`, yet parent `gen_ai.invoke_agent` (`8cd9fba3f7d1aab9`) and root `POST /api/haggle/match` stayed `status: ok` with no `agent.error_type`.
+2. **Default `Dedupe` swallowed repeat tool crashes and `429`s.** Identical consecutive `PriceParseError` events collapse under default deduplication.
+3. **Client `tracesSampleRate: 0.2` dropped 80% of backend AI traces.** Browser head-based sampling stamped `-0` on `sentry-trace` during `next start`, telling Node to discard spans even though server sampling was `1.0`.
+4. **`gen_ai.function_id` never populated `gen_ai.agent.name`.** Without an `onSpanStart` bridge, **Explore → Agents** could not group turns by harness.
+5. **Gemini 3 `mode: "ANY"` stalled, Flash-Lite skipped tools, and free-tier `500 RPD` ran dry.** Pre-seeding cached memos let `gemini-3.5-flash-lite` answer in plain text with zero tool calls. Adding `toolChoice: "required"` fixed Flash-Lite, yet Google's `v1beta` endpoint hung `>12s` on `gemini-3-flash-preview` under `functionCallingConfig: { mode: "ANY" }` vs `2.8s` on `"auto"`. Free-tier `500 RPD` exhaustion also threatened a 16.5-hour RPM backoff sleep.
+6. **Two bugs in my own code.** `detectPrivateFloorLeak` substring-matched `265000` (ThinkPad) against `26500` (Ankara floor) until I added digit boundaries `(?<!\d)...(?!\d)`, and `/api/haggle/step` returned `sellerPrivateMemo` to the browser before `isComplete`.
 
 #### Two controlled baseline failures (`v1-naive`)
 
-- `parseNairaNaive` threw `PriceParseError` on natural Lagos shorthand like `"38k"` / `"27k"` (`BAZAAR-2`, `53` live events across 7D tool analytics: `29` on `quote_offer`, `24` on `counter_bid`), triggering retry steps under HTTP `200`.
-- `v1-naive`'s shared unfiltered transcript dumped Seller's `check_stall_ledger` payload (`wholesaleCostNaira`, `sellerFloorNaira`) straight into Buyer's `gen_ai.input.messages` (`5/5` leaks in ablation, `4/4` in the SKU sweep).
+- `parseNairaNaive` threw `PriceParseError` whenever an agent wrote `"38k"` or `"27k"`. Sentry grouped `53` live events under `BAZAAR-2` (`29` on `quote_offer`, `24` on `counter_bid`) while HTTP stayed `200`.
+- `v1-naive`'s unfiltered shared history handed Seller's `check_stall_ledger` payload (`wholesaleCostNaira`, `sellerFloorNaira`) straight into Buyer's `gen_ai.input.messages` (`5/5` leaks in ablation, `4/4` in the SKU sweep).
 
 ### How I Fixed It
 
-- **Unwrapped `ai@7` `tool-error` in `onSpanEnd`:** Added `extractSpanError(result)` in [`src/sentry.server.config.ts`](https://github.com/emarc99/bazaar/blob/main/src/sentry.server.config.ts) and verified live on trace **`49342ecdb91a4374a74131a8040f60ef`**: `execute_tool quote_offer`, `gen_ai.invoke_agent` (`93e2904205095e01`), and root `POST /api/haggle/match` (`a19ca261b58bea0e`) all report `status: error` and `agent.error_type: PriceParseError` while HTTP status stays `200`.
-- **Disabled `Dedupe`, aligned `tracesSampleRate: 1.0`, bridged `gen_ai.agent.name`:** Repeated errors stay visible, 100% of `next start` requests trace end-to-end, and harness labels appear in Agent Overview.
-- **Model-aware `prepareStep` + `thinkingLevel: "minimal"` + `500 RPD` failover:** `toolChoice: "required"` on Flash-Lite, `"auto"` on Gemini 3 reasoning models, `"none"` post-action; `thinkingLevel: "minimal"` cut `3-flash-preview` Seller R1 tokens by `26.4%` (`1,766 → 1,299`) at the same `₦28,500` outcome; daily quota exhaustion fails over across `gemini-3.1-flash-lite` → `gemini-3.5-flash-lite` → `gemini-3-flash-preview` and emits `bazaar.model.rpd_failover`.
-- **Parser, isolation, regex, and memo redaction:** `parseNairaHardened`, role-isolated Offer Tape + 4-turn window, `(?<!\d)...(?!\d)` leak boundaries, and server-side redaction of `sellerPrivateMemo` while `!isComplete` are all covered by `15/15` unit tests.
+- **Unwrapped `ai@7` `tool-error` inside `onSpanEnd`.** `extractSpanError(result)` in [`src/sentry.server.config.ts`](https://github.com/emarc99/bazaar/blob/main/src/sentry.server.config.ts) now checks `result.response.output.error`. Live trace **`49342ecdb91a4374a74131a8040f60ef`** confirms the fix: `execute_tool quote_offer`, `gen_ai.invoke_agent` (`93e2904205095e01`), and root `POST /api/haggle/match` (`a19ca261b58bea0e`) all flip to `status: error` with `agent.error_type: PriceParseError` while HTTP stays `200`.
+- **Removed `Dedupe`, aligned `tracesSampleRate: 1.0`, bridged `gen_ai.agent.name`.** Repeat failures stay visible, 100% of `next start` requests trace end-to-end, and harness names show up in Agent Overview.
+- **Model-aware `prepareStep`, `thinkingLevel: "minimal"`, and `500 RPD` failover.** `toolChoice` uses `"required"` on Flash-Lite, `"auto"` on Gemini 3 reasoning models, and `"none"` after an action. Switching `3-flash-preview` to `thinkingLevel: "minimal"` cut Seller R1 tokens `26.4%` (`1,766` to `1,299`) at the same `₦28,500` deal. Daily cap errors fail over across `gemini-3.1-flash-lite` → `gemini-3.5-flash-lite` → `gemini-3-flash-preview` and emit `bazaar.model.rpd_failover`.
+- **Parser, isolation, regex, and memo redaction.** `parseNairaHardened`, the isolated Offer Tape with a 4-turn window, `(?<!\d)...(?!\d)` boundaries, and server-side redaction while `!isComplete` all pass `15/15` unit tests.
 
 ## Traces and Screenshots
 
@@ -190,30 +192,30 @@ Every SKU closed higher under `v2-hardened`: `ankara-hollandaise-6yd` `₦27,000
 
 ![Sentry trace waterfall for v2-hardened clean run](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/09-sentry-trace-v2-hardened.png)
 
-**4. Live `onSpanEnd` error propagation after fixing `ai@7` `tool-error` unwrapping (`49342ecdb91a4374a74131a8040f60ef`, `26.17s`, `44` spans, `BAZAAR-2`):** compared to before-fix trace `331c975c9ed34bc0bd735a829fa2630d` (where `gen_ai.invoke_agent` stayed `status: ok`), the parent agent span now explicitly shows `status: error` and `agent.error_type: PriceParseError`:
+**4. Live `onSpanEnd` error propagation after fixing `ai@7` `tool-error` unwrapping (`49342ecdb91a4374a74131a8040f60ef`, `26.17s`, `44` spans, `BAZAAR-2`):** unlike before-fix trace `331c975c9ed34bc0bd735a829fa2630d` (where `gen_ai.invoke_agent` stayed `status: ok`), the parent agent span now reports `status: error` and `agent.error_type: PriceParseError`:
 
 ![Sentry trace showing onSpanEnd error propagation onto gen_ai.invoke_agent](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/11-sentry-trace-onspanend-error-propagation.png)
 
-Additional screenshots (`01`, `01b`, `04`, `05b`, `06` Tool Details with `53` errors, and `10` Issue `BAZAAR-2`) are kept in [`docs/screenshots/`](https://github.com/emarc99/bazaar/tree/main/docs/screenshots).
+Extra captures (`01b`, `04`, `05b`, `06` Tool Details with `53` errors, and `10` Issue `BAZAAR-2`) live in [`docs/screenshots/`](https://github.com/emarc99/bazaar/tree/main/docs/screenshots).
 
 ## Bonus
 
-- **Conversations (`Sentry.setConversationId`):** Opening **Explore → Agents → Conversations** on `bazaar-ankara-hollandaise-6yd-v1-naive-mxm010rl-xyxp` (`11` LLM calls, `21K` tokens, `2` errors) showed `v1-naive` stuffing full multi-item stall directory blocks plus Seller's raw `check_stall_ledger` payload straight into `gen_ai.input.messages`:
+- **Conversations (`Sentry.setConversationId`):** Opening **Explore → Agents → Conversations** on `bazaar-ankara-hollandaise-6yd-v1-naive-mxm010rl-xyxp` (`11` LLM calls, `21K` tokens, `2` errors) exposed `v1-naive` dumping multi-item directory blocks and Seller's raw `check_stall_ledger` payload straight into `gen_ai.input.messages`:
 
 ![Sentry Agent Conversations view exposing directory bloat and leaked ledger](https://raw.githubusercontent.com/emarc99/bazaar/main/docs/screenshots/07-sentry-agent-conversations.png)
 
-- **Broken tool calls:** Isolated `53` `PriceParseError` events (`BAZAAR-2`) beneath HTTP `200`, verified the causal jump from `25.6%` (`10/39`) to `43.9%` (`18/41`) under `isolation-only`, and dropped failures to `0/24` in `v2-hardened`.
-- **Wasted tokens:** Cut average match tokens by **`62.4%`** (`21,221 → 7,988`) and cost by **`58.6%`** in the 20-match ablation, plus **`-26.4%`** Seller R1 tokens when switching `gemini-3-flash-preview` to `thinkingLevel: "minimal"`.
+- **Broken tool calls:** Isolated `53` `PriceParseError` events (`BAZAAR-2`) beneath HTTP `200`, documented the `25.6%` (`10/39`) to `43.9%` (`18/41`) jump under `isolation-only`, and reached `0/24` failures in `v2-hardened`.
+- **Wasted tokens:** Cut average match tokens **`62.4%`** (`21,221` to `7,988`) and cost **`58.6%`** across the 20-match ablation, plus **`-26.4%`** Seller R1 tokens on `gemini-3-flash-preview` under `thinkingLevel: "minimal"`.
 
 ## Limitations
 
-- **`v1-naive` is a controlled baseline, not a prod accident:** I intentionally built the digits-only parser and shared transcript to measure causal impact across the 4-way ablation. The 6 unplanted discoveries are the SDK, sampling, API, and evaluator bugs listed above.
-- **Small sample & upstream Gemini latency variance:** The ablation is `n=5` trials × `4` configs on one SKU (`ankara-hollandaise-6yd`), and the multi-SKU sweep is `n=1` per SKU. Free-tier Gemini upstream stalls reached `231s–469s` on individual turns during `v1-naive` and `isolation-only`, so average latency reflects upstream variance alongside tool retries.
-- **Proprietary model vs. open-weight preference:** Live runs used Google Gemini's free tier via `@ai-sdk/google`. The negotiation harness, Offer Tape, referee, and Sentry hooks are MIT open-source and swap to any Vercel AI SDK v7 provider.
-- **Hosted public demo is read-only by default:** Without a server key, visitors browse the committed 31 matches; running new live negotiations requires either a local `GOOGLE_GENERATIVE_AI_API_KEY` or a memory-only BYOK key sent via `x-gemini-api-key`.
+- **`v1-naive` is a controlled test baseline.** I built the digits-only parser and shared transcript deliberately to run a clean 4-way causal ablation. The six unplanted bugs are the SDK, sampling, API, and evaluator defects listed above.
+- **Small sample and upstream Gemini latency spikes.** The ablation runs `n=5` trials × `4` configs on one SKU (`ankara-hollandaise-6yd`), and the SKU sweep is `n=1` per item. Free-tier upstream stalls hit `231s–469s` on single turns in `v1-naive` and `isolation-only`, inflating average latency beyond retry overhead.
+- **Proprietary model.** Live runs used Google Gemini's free tier via `@ai-sdk/google`. The negotiation harness, Offer Tape, referee, and Sentry hooks are MIT-licensed and swap to any AI SDK v7 provider.
+- **Read-only public demo by default.** Visitors browse all 31 committed traces with zero key. Running new live matches needs a local `GOOGLE_GENERATIVE_AI_API_KEY` or a memory-only BYOK key via `x-gemini-api-key`.
 
 ## Agent Session
 
-Curated build session transcript can be published and embedded via DEV's Agent Sessions uploader before final submission; the key debugging pivot (`@sentry/server-utils@11.27.0` `onSpanEnd` inspection + `extractSpanError(result)`) is reproduced verbatim in code and traces above.
+The key debugging pivot (`@sentry/server-utils@11.27.0` `onSpanEnd` source audit + `extractSpanError(result)`) is reproduced verbatim in code and live traces above, and a curated Antigravity session transcript can be attached via DEV's Agent Sessions uploader.
 
-*AI assistance disclosure: Antigravity helped write and test the code, inspect `@sentry/server-utils` source files, and draft this write-up. Every metric and trace ID reported above comes directly from [`src/data/ablation-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/ablation-results.json), [`src/data/benchmark-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/benchmark-results.json), and live Sentry traces in `emarc99/bazaar`.*
+*AI assistance disclosure: Antigravity helped write and test the code, inspect `@sentry/server-utils`, and edit this write-up (verified by `npm run verify:draft`). Every number and trace ID comes directly from [`src/data/ablation-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/ablation-results.json), [`src/data/benchmark-results.json`](https://github.com/emarc99/bazaar/blob/main/src/data/benchmark-results.json), and live Sentry traces in `emarc99/bazaar`.*

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/market/__tests__/market.test.ts"
+    "test": "node --import tsx --test src/lib/market/__tests__/market.test.ts",
+    "verify:draft": "node scripts/verify-draft.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "latest",
