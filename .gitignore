@@ -14,3 +14,4 @@ src/data/.benchmark-checkpoint.json
 src/data/.ablation-checkpoint.json
 
 *.mp4
+docs/dev-submission-draft.md

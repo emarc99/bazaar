@@ -5,6 +5,11 @@ const ROOT = process.cwd();
 const DRAFT_PATH = path.join(ROOT, "docs", "dev-submission-draft.md");
 const ABLATION_PATH = path.join(ROOT, "src", "data", "ablation-results.json");
 
+if (!fs.existsSync(DRAFT_PATH)) {
+  console.log("Skipping draft audit: docs/dev-submission-draft.md is local-only and not checked into git.");
+  process.exit(0);
+}
+
 const md = fs.readFileSync(DRAFT_PATH, "utf8");
 const ablation = JSON.parse(fs.readFileSync(ABLATION_PATH, "utf8"));
 
