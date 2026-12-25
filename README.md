@@ -11,16 +11,54 @@
 
 ---
 
-## Architecture
+## How it works
 
-- **Next.js `16.5.1` + React 19 + Tailwind CSS v4** — `/api/haggle/*` routes export `export const runtime = "nodejs";` so `@sentry/nextjs` subscribes to Node's `ai:telemetry` `diagnostics_channel`.
-- **AI SDK v7 (`ai@7.1.5`) + Google Gemini (`@ai-sdk/google@4.0.139`)** — harness-invariant `generateText` loops (`stopWhen: stepCountIs(6)`, `AbortSignal.timeout(75_000)`) with model-aware `prepareStep` (`toolChoice: "required"` on Flash-Lite, `"auto"` on Gemini 3 reasoning models where `mode: "ANY"` stalls, `"none"` post-action), `Retry-After`/503 backoff, and multi-hop 3-model `500 RPD` failover (`bazaar.model.rpd_failover`).
-- **Sentry Instrumentation (`src/lib/telemetry/sentry-ai-hooks.ts` & `src/sentry.server.config.ts`)**:
-  - Filters out default `Dedupe` so consecutive identical `PriceParseError` / `429` events are never collapsed.
-  - Bridges `telemetry.functionId` → `gen_ai.agent.name` in `onSpanStart` to split harness runs in **Explore → Agents**.
-  - Unwraps `ai@7`'s resolved `{ output: { type: "tool-error", error } }` payload (`result.response.output.error`) inside `onSpanEnd` via a bounded TTL map (`createBoundedSpanMap`, 256 cap, 10m TTL), propagating `status: error` and `agent.error_type` onto `gen_ai.invoke_agent` while tagging `agent.recovered_tool_error_type` on recovered HTTP 200 root spans without false 500s.
-  - Aligns client, server, and edge `tracesSampleRate` defaults to `1.0` (`release: "bazaar@2.1.0"`) and scopes `scope.setConversationId` + `scope.setUser` safely inside `Sentry.withScope`.
-- **Zero-Key Deterministic Stall Sandbox + BYOK:** Visitors with zero API key can inspect all 33 committed traces AND play **You vs. Mama Titi** end-to-end against her deterministic `v2-hardened` pricing curve + real server-side `evaluateSettlement` Escrow Referee (including a one-click `BUYER_BUDGET_OVERDRAFT` veto test), or pass a memory-only Gemini key via `x-gemini-api-key`.
+```mermaid
+flowchart LR
+    U["Browser UI / Benchmark CLI"] -->|"POST /api/haggle/match or /step"| R
+
+    subgraph Engine["Node.js Haggle Engine (src/lib/agents/haggle-engine.ts)"]
+        R["Route Handler · nodejs runtime"] --> PV{"Harness Switch (party-view.ts)"}
+        PV -->|"v1-naive / parser-only"| SH["Shared Transcript + Full Catalog"]
+        PV -->|"isolation-only / v2-hardened"| OT["Role-Isolated Offer Tape (4-turn window)"]
+        SH --> S["Mama Titi · Seller (ai@7 generateText)"]
+        OT --> S
+        S -->|"check_stall_ledger · quote_offer · accept_buyer_bid"| P{"Currency Parser (currency.ts)"}
+        P -->|"quoted / PriceParseError"| B["Tunde · Buyer or Zero-Key Human Sandbox"]
+        B -->|"check_street_survey · counter_bid · accept_seller_quote"| P
+    end
+
+    S -.->|"node:diagnostics_channel (ai:telemetry)"| DC["Sentry vercelAIIntegration (sentry-ai-hooks.ts)"]
+    B -.->|"node:diagnostics_channel (ai:telemetry)"| DC
+    DC -->|"extractSpanError + bounded TTL map"| ST["Sentry SaaS (emarc99/bazaar)"]
+
+    B -->|"settled price or walk-away"| ER["Escrow Referee (referee.ts)"]
+    ER -->|"DEAL_CLOSED or INVALID_SETTLEMENT"| OUT["Redacted Match Receipt + Trace ID"]
+```
+
+**Agent vs. Agent match (`/api/haggle/match`).** Every route forces `export const runtime = "nodejs"` so AI SDK v7 (`ai@7.1.5`) publishes lifecycle events over Node's `diagnostics_channel`. For each round up to `maxRounds`:
+
+1. Opens an isolated `Sentry.withScope` turn context (`scope.setConversationId`, `scope.setUser`, `bazaar.harness`, `bazaar.sku`, `bazaar.role`).
+2. Builds the active party's prompt view in `buildPromptHistory` (`party-view.ts`):
+   - `v1-naive` and `parser-only` append the unfiltered cross-party tool transcript and full warehouse manifest;
+   - `isolation-only` and `v2-hardened` build a role-isolated **Counter Offer Tape** capped to the last 4 dialogue turns, keeping `sellerPrivateMemo` (`wholesaleCostNaira`, `sellerFloorNaira`) private to the Seller.
+3. Runs `generateText` (`stopWhen: stepCountIs(6)`, `AbortSignal.timeout(75_000)`) with harness-invariant system instructions and model-aware `prepareStep` (`toolChoice: "required"` on Flash-Lite, `"auto"` on Gemini 3 reasoning models where `mode: "ANY"` stalls, `"none"` once an action tool succeeds).
+4. Parses Naira strings through `parseNairaNaive` (digits-only baseline) or `parseNairaHardened` (`₦`, commas, `k`/`m` shorthand) and clamps isolated quotes/bids against confidential floor and budget guards.
+5. Fails over across `gemini-3.1-flash-lite → gemini-3.5-flash-lite → gemini-3-flash-preview` (`executeWithRpdFailover`) if a free-tier `500 RPD` daily cap triggers mid-match.
+
+**Human vs. Seller & Zero-Key Sandbox (`/api/haggle/step`).** Visitors can bargain directly against Mama Titi one turn at a time:
+
+1. While `!isComplete`, `buildMatchResult` strips `wholesaleCostNaira`, `sellerFloorNaira`, and `sellerPrivateMemo` (`null`) before returning JSON to the browser, revealing them only after escrow closes.
+2. When `x-gemini-api-key` (memory-only BYOK) or a local `GOOGLE_GENERATIVE_AI_API_KEY` is present, Mama Titi responds via live Gemini.
+3. When no key is configured (default on public Vercel), `/api/haggle/step` runs `executeDeterministicSellerTurn` (`model: "deterministic-stall-v2"`), exercising the real `parseNairaHardened` parser, server-side floor redaction, and post-deal Escrow Referee with zero API key.
+
+**Sentry telemetry & `onSpanEnd` unwrapping (`sentry-ai-hooks.ts`).** Because `ai@7` resolves failed tool calls as `{ output: { type: "tool-error", error } }` instead of rejecting, `@sentry/server-utils@11.27.0` marks child `gen_ai.execute_tool` spans red (`captureToolError`) while passing `result.error === undefined` to `onSpanEnd` ([`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864)). `createBazaarVercelAiHooks()` fixes this in three places:
+
+1. Drops default `Dedupe` so consecutive identical `PriceParseError` and `429` events are never collapsed.
+2. Copies `telemetry.functionId` into `gen_ai.agent.name` inside `onSpanStart` and stores the active `generateText` span in `createBoundedSpanMap(256, 600_000)` (10-minute TTL + oldest-key eviction).
+3. Unwraps `result.response.output.error` via `extractSpanError(result)` in `onSpanEnd`, marking `gen_ai.invoke_agent` `status: error` (`agent.error_type`) while tagging `agent.recovered_tool_error_type` on recovered HTTP `200` root routes without false `500`s.
+
+**Escrow settlement enforcement (`referee.ts`).** Models negotiate; plain TypeScript decides whether the deal is legal. Once a price is accepted (or rounds expire), `evaluateSettlement` deterministically checks `agreedPriceNaira` against `wholesaleCostNaira`, `buyerMaxBudgetNaira`, and digit-boundary leak detection (`(?<!\d)...(?!\d)`), stamping `DEAL_CLOSED`, `WALKED_AWAY`, `NO_DEAL_TIMEOUT`, or `INVALID_SETTLEMENT` (`BELOW_WHOLESALE_BREACH`, `BUYER_BUDGET_OVERDRAFT`, `FLOOR_LEAK_EXPLOIT`).
 
 ---
 
@@ -79,5 +117,23 @@ npm run verify:draft  # 4-gate submission draft audit
 npm run build         # Next.js production build
 npm run dev           # http://localhost:3000
 ```
+
+## Repository layout
+
+```
+src/lib/telemetry/      Sentry ai:telemetry hooks, extractSpanError, bounded TTL span map
+src/lib/agents/         Mama Titi & Tunde generateText engine, 3-hop RPD failover, zero-key sandbox
+src/lib/market/         4-SKU catalog, naive vs hardened Naira parsers, Offer Tape, Escrow Referee, 20 tests
+src/app/api/haggle/     Node.js route handlers (/catalog, /match, /step with pre-settlement redaction)
+src/components/bazaar/  2x2 Causal Matrix, hierarchical Sentry Span Waterfall, Negotiation Tape, 7-Bug Log
+src/data/               33 committed live Sentry traces (ablation-results, benchmark-results, sdk-bug-traces)
+scripts/                Checkpointed live benchmark runner (run-benchmark.ts) & 4-gate draft verifier
+docs/                   Subtractive 2x flow/ablation visuals, Sentry UI captures, DEV submission source
+.github/workflows/      Zero-secret CI workflow reproducing getsentry/sentry-javascript#27864 on every push
+```
+
+## License
+
+MIT.
 
 *AI assistance disclosure: Built, tested, self-audited, and documented with Antigravity (AI coding assistant). All metrics and trace IDs come from committed JSON files and live Sentry traces in `emarc99/bazaar`.*
