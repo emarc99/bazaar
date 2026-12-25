@@ -14,7 +14,7 @@
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     U["Browser UI / Benchmark CLI"] -->|"POST /api/haggle/match or /step"| R
 
     subgraph Engine["Node.js Haggle Engine (src/lib/agents/haggle-engine.ts)"]
