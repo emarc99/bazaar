@@ -4,7 +4,7 @@
 
 - **Live App (33 Committed Traces + Zero-Key Referee Sandbox + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app)
 - **Upstream Sentry JS SDK Bug Report:** [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864) (`@sentry/server-utils` `onSpanEnd` receives `result.error === undefined` on `ai@7` `tool-error` payloads)
-- **Zero-Secret CI Repro & Test Suite (`20/20` passing):** [github.com/emarc99/bazaar/actions](https://github.com/emarc99/bazaar/actions)
+- **Zero-Secret CI Repro & Test Suite (`20/20` passing):** [`actions/runs/51747057474`](https://github.com/emarc99/bazaar/actions/runs/51747057474)
 
 > **Scope & Honesty Upfront:** `v1-naive` is a controlled baseline harness used to separate Naira parser failures from cross-party context leaks in a 4-way causal ablation (`v1-naive`, `parser-only`, `isolation-only`, `v2-hardened`). Alongside that baseline, building, tracing, and self-auditing this app caught **7 unplanted bugs** across `@sentry/server-utils@11.27.0` ([`#27864`](https://github.com/getsentry/sentry-javascript/issues/27864)), Sentry `Dedupe`, `next start` client head-sampling, `gen_ai.agent.name` & `scope.setUser` isolation, Gemini 3 `mode: "ANY"` + `300s` `undici` socket hangs + 3-hop RPD failover, leak-regex / route redaction, and a `1.05×` vs `1.00×` seller-prompt confound in our initial `v2.0` ablation (fixed in `bazaar@2.1.0` and re-verified live on traces `0e3c6548` & `a30f07db`).
 

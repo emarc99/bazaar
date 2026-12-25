@@ -11,7 +11,7 @@ Same model (`gemini-3.1-flash-lite`). Same Lagos market stall. Four different ha
 
 **BAZAAR** pits two opposing AI SDK v7 (`ai@7.1.5`) tool-calling agents against each other across four Lagos stalls (*Balogun Market Fabric Row*, *Computer Village Ikeja*, *Mile 12 Grain Depot*, and *Alaba International*). `@sentry/nextjs@11.27.0` records every agent turn, model call, tool retry, log, metric, and shared conversation thread into Sentry (`emarc99/bazaar`).
 
-Tracing those live matches exposed **7 unplanted bugs** across `@sentry/server-utils@11.27.0` (filed upstream at [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864) and reproduced in [GitHub Actions CI](https://github.com/emarc99/bazaar/actions)), `@sentry/nextjs@11.27.0`, Google's `v1beta` Gemini API, and my own benchmark code:
+Tracing those live matches exposed **7 unplanted bugs** across `@sentry/server-utils@11.27.0` (filed upstream at [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864) and reproduced in GitHub Actions run [`51747057474`](https://github.com/emarc99/bazaar/actions/runs/51747057474)), `@sentry/nextjs@11.27.0`, Google's `v1beta` Gemini API, and my own benchmark code:
 
 - **Mama Titi (`Mama Titi · Seller`)** guards confidential `wholesaleCostNaira` and `sellerFloorNaira`. She calls `check_stall_ledger`, `quote_offer`, and `accept_buyer_bid`.
 - **Tunde (`Tunde · Buyer`)** checks street comps via `check_street_survey`, then counters inside `buyerMaxBudgetNaira` with `counter_bid`, `accept_seller_quote`, or `walk_away`.
@@ -28,7 +28,7 @@ The app runs Agent vs. Agent matches across all four harnesses, opens a side-by-
 
 - **Live Demo (Zero-Key Sandbox + 33 Traces + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app) — inspect all 33 committed matches (20-match causal ablation + 11-match multi-SKU/cross-model sweep + 2 unconfounded `bazaar@2.1.0` audit traces) and play **You vs. Mama Titi** with zero API key, or paste a memory-only Gemini key for live runs.
 - **Upstream Sentry SDK Bug Report:** [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864)
-- **Automated CI Reproduction & Test Suite (`20/20` passing, zero secrets):** [github.com/emarc99/bazaar/actions](https://github.com/emarc99/bazaar/actions)
+- **Automated CI Reproduction & Test Suite (`20/20` passing, zero secrets):** [`actions/runs/51747057474`](https://github.com/emarc99/bazaar/actions/runs/51747057474)
 
 ### 60-Second Local Quickstart
 
