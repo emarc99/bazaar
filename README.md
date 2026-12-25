@@ -3,6 +3,7 @@
 **BAZAAR** pits two opposing AI SDK v7 (`ai@7.1.5`) tool-calling agents against each other across four Lagos market stalls — **Mama Titi (Seller)** vs. **Tunde (Buyer)**, audited by a deterministic **Escrow Referee** (`evaluateSettlement`) — while `@sentry/nextjs@11.27.0` records agent runs, model calls, tool executions, retries, logs, metrics, and `gen_ai.conversation.id` threads into Sentry (`emarc99/bazaar`).
 
 - **Live App (33 Committed Traces + Zero-Key Referee Sandbox + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app)
+- **65s Narrated Demo Video:** [youtu.be/SBhmbWSixvY](https://youtu.be/SBhmbWSixvY)
 - **Upstream Sentry JS SDK Bug Report:** [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864) (`@sentry/server-utils` `onSpanEnd` receives `result.error === undefined` on `ai@7` `tool-error` payloads)
 - **Zero-Secret CI Repro & Test Suite (`20/20` passing):** [`actions/runs/51747057474`](https://github.com/emarc99/bazaar/actions/runs/51747057474)
 

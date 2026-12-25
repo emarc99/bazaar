@@ -26,6 +26,8 @@ The app runs Agent vs. Agent matches across all four harnesses, opens a side-by-
 
 ## Demo
 
+{% embed https://www.youtube.com/watch?v=SBhmbWSixvY %}
+
 - **Live Demo (Zero-Key Sandbox + 33 Traces + BYOK):** [bazaar-roan-mu.vercel.app](https://bazaar-roan-mu.vercel.app) — inspect all 33 committed matches (20-match causal ablation + 11-match multi-SKU/cross-model sweep + 2 unconfounded `bazaar@2.1.0` audit traces) and play **You vs. Mama Titi** with zero API key, or paste a memory-only Gemini key for live runs.
 - **Upstream Sentry SDK Bug Report:** [`getsentry/sentry-javascript#27864`](https://github.com/getsentry/sentry-javascript/issues/27864)
 - **Automated CI Reproduction & Test Suite (`20/20` passing, zero secrets):** [`actions/runs/51747057474`](https://github.com/emarc99/bazaar/actions/runs/51747057474)

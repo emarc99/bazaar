@@ -50,6 +50,7 @@ const lockedFacts = [
   "15/15",
   "20/20",
   "https://bazaar-roan-mu.vercel.app",
+  "https://www.youtube.com/watch?v=SBhmbWSixvY",
   "https://github.com/emarc99/bazaar",
   "https://github.com/getsentry/sentry-javascript/issues/27864",
   "0e3c65488d9840adbdb19539e6c720a5",
