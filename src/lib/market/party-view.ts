@@ -70,8 +70,7 @@ export function buildPromptHistory(
   privateMemo?: Record<string, unknown> | null
 ): PromptHistoryResult {
   if (!usesIsolatedContext(harnessMode)) {
-    // Bug 1: Dump massive redundant warehouse manifest into every single turn (O(N^2) bloat)
-    // Bug 2: Serialize FULL raw turn history INCLUDING other party's private tool results into shared context
+    // Shared-context baseline (v1-naive & parser-only): includes full stall directory and unfiltered tool ledger across turns.
     const rawDump = ledger
       .map((t) => {
         const toolsDump = t.toolCalls

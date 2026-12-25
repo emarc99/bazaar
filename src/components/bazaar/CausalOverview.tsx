@@ -18,6 +18,8 @@ interface CausalOverviewProps {
   onSelectQuadrant: (mode: HarnessMode, trialIdx?: number) => void;
   onOpenMatchReplay: () => void;
   onInspectBeforeFixTrace: () => void;
+  onInspectAfterFixTrace: () => void;
+  onOpenSdkBugs: () => void;
 }
 
 const MATRIX_ORDER: Array<{
@@ -91,7 +93,7 @@ function NairaTugOfWar({
 
       {/* Precision ruler gauge */}
       <div className="overflow-x-auto">
-      <div className="relative pt-10 pb-11 px-4 sm:px-2 min-w-[320px]">
+      <div className="relative pt-10 pb-11 px-6 sm:px-7 min-w-[320px]">
         <div className="relative h-2.5 rounded-full bg-[#e3d8c5]/80">
           {/* Intermediate precision ruler tick marks */}
           {[12.5, 25, 37.5, 50, 62.5, 75, 87.5].map((tickPct) => (
@@ -221,6 +223,8 @@ export function CausalOverview({
   onSelectQuadrant,
   onOpenMatchReplay,
   onInspectBeforeFixTrace,
+  onInspectAfterFixTrace,
+  onOpenSdkBugs,
 }: CausalOverviewProps) {
   const byMode = new Map<HarnessMode, AblationConfigSummary>();
   ablation?.configs.forEach((c) => byMode.set(c.mode, c));
@@ -228,7 +232,53 @@ export function CausalOverview({
   const activeCfg = byMode.get(selectedMode);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div className="space-y-4">
+      {/* First-Screen Scope, Limits & Sponsor Proof Strip */}
+      <div className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#5b6478]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#162436]">
+            Scope &amp; Limits
+          </span>
+          <span>
+            <strong className="text-[#162436]">Identical prompts:</strong> byte-for-byte same
+            Seller/Buyer instructions across all 4 harnesses.
+          </span>
+          <span className="hidden sm:inline">·</span>
+          <span>
+            <strong className="text-[#162436]">Baseline vs. unplanted:</strong>{" "}
+            <code className="font-mono text-[11px]">v1-naive</code> is a controlled{" "}
+            <code className="font-mono text-[11px]">n=5×4</code> test harness;{" "}
+            <button
+              type="button"
+              onClick={onOpenSdkBugs}
+              className="font-semibold text-[#c8553d] underline underline-offset-2 hover:text-[#912018] cursor-pointer"
+            >
+              7 SDK, runtime &amp; audit bugs
+            </button>{" "}
+            were caught unplanted.
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
+          <a
+            href="https://github.com/getsentry/sentry-javascript/issues/27864"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md border border-[#6c5fc7]/35 bg-[#6c5fc7]/[0.07] hover:bg-[#6c5fc7]/15 px-2.5 py-1 font-semibold text-[#6c5fc7] whitespace-nowrap transition-colors"
+          >
+            Upstream Bug: sentry-javascript#27864 ↗
+          </a>
+          <a
+            href="https://github.com/emarc99/bazaar/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md border border-[#1f7a6b]/35 bg-[#ecfdf5] hover:bg-[#d8f3e8] px-2.5 py-1 font-semibold text-[#1f7a6b] whitespace-nowrap transition-colors"
+          >
+            CI Repro &amp; Tests ↗
+          </a>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left 58%: 2x2 Causal Ablation Matrix + Naira Tug-of-War */}
       <div className="lg:col-span-7 space-y-5">
         <section className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] p-5 shadow-xs space-y-4">
@@ -422,9 +472,12 @@ export function CausalOverview({
                     </span>
                   </div>
 
-                  {isIso && (
+                  {isIso && cfg && (
                     <div className="mt-3 rounded-lg bg-[#c8553d]/12 border border-[#c8553d]/25 px-2.5 py-1.5 text-[11px] font-medium text-[#912018] leading-snug">
-                      Longer bargaining raises naive parser fails to 43.9%
+                      {cfg.summary.toolFailureRatePct >
+                      (byMode.get("v1-naive")?.summary.toolFailureRatePct ?? 0)
+                        ? `Longer bargaining raises naive parser fails to ${cfg.summary.toolFailureRatePct.toFixed(1)}%`
+                        : `Zero leaks, yet naive parser still fails on ${cfg.summary.toolFailureRatePct.toFixed(1)}% of tool calls`}
                     </div>
                   )}
                 </button>
@@ -477,7 +530,9 @@ export function CausalOverview({
         <ObservabilityRail
           match={activeMatch}
           onInspectBeforeFixTrace={onInspectBeforeFixTrace}
+          onInspectAfterFixTrace={onInspectAfterFixTrace}
         />
+      </div>
       </div>
     </div>
   );

@@ -266,7 +266,7 @@ async function main() {
 
         const isVeryLast = cIdx === specs.length - 1 && t === trialsPerConfig;
         if (!isVeryLast) {
-          await sleep(18_000, `after ${spec.mode} trial ${t}/${trialsPerConfig}`);
+          await sleep(10_000, `after ${spec.mode} trial ${t}/${trialsPerConfig}`);
         }
       }
       configs.push({

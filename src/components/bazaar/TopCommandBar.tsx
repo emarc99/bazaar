@@ -21,7 +21,7 @@ const TABS: Array<{ id: ActiveTab; label: string }> = [
   { id: "overview", label: "Causal Overview" },
   { id: "replay", label: "Match Replay" },
   { id: "benchmark", label: "Multi-SKU & Models" },
-  { id: "bugs", label: "6 SDK Bugs" },
+  { id: "bugs", label: "7 Real Bugs" },
   { id: "play", label: "Play Mama Titi" },
 ];
 

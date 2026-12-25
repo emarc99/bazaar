@@ -5,6 +5,7 @@ import {
   SUPPORTED_GEMINI_MODELS,
   buildMatchResult,
   createConversationId,
+  executeDeterministicSellerTurn,
   executeNextTurn,
   seedHardenedMemos,
   type HaggleMatchState,
@@ -246,10 +247,15 @@ export async function POST(request: Request) {
     }
 
     if (!byokKey && !process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+      if (state.matchMode === "human-vs-seller") {
+        const { state: detState, traceId: detTraceId } = executeDeterministicSellerTurn(state);
+        const detResult = buildMatchResult(detState, detTraceId);
+        return NextResponse.json(detResult);
+      }
       return NextResponse.json(
         {
           error:
-            "Live Gemini turns require a server key or your own x-gemini-api-key (BYOK). Inspect the preloaded benchmark and causal ablation below without a key.",
+            "Live Gemini Agent-vs-Agent runs require a server key or your own x-gemini-api-key (BYOK). Inspect all recorded traces or play the zero-key deterministic stall counter without a key.",
           code: "API_KEY_REQUIRED",
         },
         { status: 503 }

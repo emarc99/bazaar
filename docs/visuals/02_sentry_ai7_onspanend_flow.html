@@ -86,7 +86,7 @@
 
     <!-- Column dividers (quiet hairlines, no heavy boxes) -->
     <text x="16" y="34" font-size="12" font-weight="600" fill="#575B5F">1. Request &amp; tool call</text>
-    <text x="242" y="34" font-size="12" font-weight="600" fill="#575B5F">2. @sentry/server-utils@11.27.0</text>
+    <text x="242" y="34" font-size="12" font-weight="600" fill="#575B5F">2. @sentry/server-utils · issue #27864</text>
     <text x="530" y="34" font-size="12" font-weight="600" fill="#575B5F">3. Resulting Sentry trace status</text>
     <line x1="0" y1="48" x2="856" y2="48" stroke="#D8DCE0" stroke-width="1" />
 
@@ -120,7 +120,7 @@
 
     <!-- BEFORE FIX BLOCK (top right) -->
     <text x="530" y="79" font-size="13" font-weight="650" fill="#575B5F">Before fix · trace <tspan class="code">331c975c</tspan></text>
-    <text x="530" y="96" font-size="11.5" fill="#575B5F" class="code">runVercelAiSpanEnd (L157) reads result.error</text>
+    <text x="530" y="96" font-size="11.5" fill="#575B5F" class="code">runVercelAiSpanEnd (L376) reads result.error</text>
 
     <!-- Span tree rows (before) -->
     <line x1="530" y1="112" x2="856" y2="112" stroke="#D8DCE0" stroke-width="1" />
@@ -140,29 +140,29 @@
     <path d="M 570 186 L 570 206 L 582 206" fill="none" stroke="#D8DCE0" stroke-width="1.2" />
     <rect x="582" y="192" width="274" height="28" fill="#FBF2F0" stroke="#C4422D" stroke-width="1" />
     <text x="592" y="210" font-size="11.5" fill="#111111" class="code">execute_tool quote_offer</text>
-    <text x="846" y="210" font-size="11.5" font-weight="600" fill="#C4422D" text-anchor="end" class="code">error (L414)</text>
+    <text x="846" y="210" font-size="11.5" font-weight="600" fill="#C4422D" text-anchor="end" class="code">error (L809)</text>
 
     <!-- Hook annotation note on left bottom -->
-    <text x="0" y="294" font-size="12" font-weight="650" fill="#147A6C">Hook fix in src/sentry.server.config.ts</text>
+    <text x="0" y="294" font-size="12" font-weight="650" fill="#147A6C">Hook fix in sentry-ai-hooks.ts</text>
     <text x="0" y="314" font-size="11.5" fill="#111111" class="code">extractSpanError(result)</text>
-    <text x="0" y="332" font-size="11.2" fill="#575B5F">Checks result.error, then unwraps</text>
-    <text x="0" y="348" font-size="11.2" fill="#575B5F" class="code">result.response.output.error</text>
-    <text x="0" y="366" font-size="11.2" fill="#575B5F">and propagates code: 2 + error_type</text>
-    <text x="0" y="382" font-size="11.2" fill="#575B5F">via activeAgentSpans Map.</text>
+    <text x="0" y="332" font-size="11.2" fill="#575B5F">Unwraps <tspan class="code">response.output.error</tspan></text>
+    <text x="0" y="348" font-size="11.2" fill="#575B5F">via bounded TTL span map (256 cap,</text>
+    <text x="0" y="366" font-size="11.2" fill="#575B5F">10m TTL) without falsely marking</text>
+    <text x="0" y="382" font-size="11.2" fill="#575B5F">recovered HTTP 200 routes as 500s.</text>
 
     <!-- Subtle curved arrow pointing from hook note to bottom branch -->
     <path d="M 244 334 L 494 334" fill="none" stroke="#147A6C" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrowTeal)" />
 
     <!-- AFTER FIX BLOCK (bottom right) -->
-    <text x="530" y="264" font-size="13" font-weight="700" fill="#147A6C">After fix · trace <tspan class="code">49342ecd</tspan></text>
+    <text x="530" y="264" font-size="13" font-weight="700" fill="#147A6C">After fix · trace <tspan class="code">0e3c6548</tspan></text>
     <text x="530" y="281" font-size="11.5" fill="#575B5F" class="code">onSpanEnd unwraps tool-error payload</text>
 
     <line x1="530" y1="296" x2="856" y2="296" stroke="#D8DCE0" stroke-width="1" />
 
-    <!-- Root span (after) -->
-    <rect x="530" y="308" width="326" height="28" fill="#FBF2F0" stroke="#C4422D" stroke-width="1.2" />
-    <text x="540" y="326" font-size="11.5" font-weight="600" fill="#111111" class="code">POST /api/haggle/match</text>
-    <text x="846" y="326" font-size="11.5" font-weight="650" fill="#C4422D" text-anchor="end" class="code">error</text>
+    <!-- Root span (after: stays ok on recovered HTTP 200, tags recovered_tool_error_type) -->
+    <rect x="530" y="308" width="326" height="28" fill="#F2FAF8" stroke="#147A6C" stroke-width="1.1" />
+    <text x="540" y="326" font-size="11.2" font-weight="600" fill="#111111" class="code">POST /api/haggle/match</text>
+    <text x="846" y="326" font-size="10.8" font-weight="600" fill="#147A6C" text-anchor="end" class="code">ok (recovered tag)</text>
 
     <!-- Parent agent span (after) -->
     <path d="M 544 336 L 544 356 L 556 356" fill="none" stroke="#C4422D" stroke-width="1.4" />
@@ -177,7 +177,7 @@
     <text x="846" y="394" font-size="11.5" font-weight="650" fill="#C4422D" text-anchor="end" class="code">error</text>
 
     <!-- Attribute verification line -->
-    <text x="530" y="426" font-size="10.8" fill="#147A6C" class="code">agent.error_type: "PriceParseError" on all 3 spans</text>
+    <text x="530" y="426" font-size="9.6" fill="#147A6C" class="code">agent.error_type on agent+tool · recovered_tool_error_type</text>
   </svg>
 
   <div class="footer-note">

@@ -51,6 +51,7 @@ export default function HomePage() {
   ]);
   const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
   const [ablation, setAblation] = useState<AblationReport | null>(null);
+  const [sdkBugTraces, setSdkBugTraces] = useState<HaggleMatchResult[]>([]);
   const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean>(false);
   const [byokKey, setByokKey] = useState<string>("");
 
@@ -98,6 +99,9 @@ export default function HomePage() {
         const loadedItems: PublicMarketItem[] = data.items ?? [];
         const loadedBenchmark: BenchmarkReport | null = data.benchmark ?? null;
         const loadedAblation: AblationReport | null = data.ablation ?? null;
+        const loadedBugTraces: HaggleMatchResult[] = Array.isArray(data.sdkBugTraces)
+          ? data.sdkBugTraces
+          : [];
 
         setItems(loadedItems);
         if (Array.isArray(data.models) && data.models.length > 0) {
@@ -108,6 +112,7 @@ export default function HomePage() {
         }
         setBenchmark(loadedBenchmark);
         setAblation(loadedAblation);
+        setSdkBugTraces(loadedBugTraces);
 
         // Preload real verified match on frame 0 (never show an empty box!)
         const initialMatch =
@@ -137,17 +142,24 @@ export default function HomePage() {
   }, []);
 
   const allMatches = useMemo(() => {
-    const list: HaggleMatchResult[] = [];
+    const byTrace = new Map<string, HaggleMatchResult>();
+    const pushUnique = (m: HaggleMatchResult) => {
+      const key = m.traceId || m.conversationId;
+      if (!byTrace.has(key)) byTrace.set(key, m);
+    };
     if (ablation) {
       for (const cfg of ablation.configs) {
-        list.push(...cfg.matches);
+        cfg.matches.forEach(pushUnique);
       }
     }
     if (benchmark) {
-      list.push(...benchmark.v1Matches, ...benchmark.v2Matches, ...benchmark.crossModelMatches);
+      benchmark.v1Matches.forEach(pushUnique);
+      benchmark.v2Matches.forEach(pushUnique);
+      benchmark.crossModelMatches.forEach(pushUnique);
     }
-    return list;
-  }, [ablation, benchmark]);
+    sdkBugTraces.forEach(pushUnique);
+    return Array.from(byTrace.values());
+  }, [ablation, benchmark, sdkBugTraces]);
 
   const verifiedTraceCount = allMatches.length;
 
@@ -318,11 +330,6 @@ export default function HomePage() {
     humanAcceptLatestQuote?: boolean;
     humanWalkAway?: boolean;
   }) {
-    const isFreeAction = Boolean(extra?.humanAcceptLatestQuote || extra?.humanWalkAway);
-    if (!isFreeAction && !canRunLive) {
-      setLiveModalOpen(true);
-      return;
-    }
     setIsRunning(true);
     setErrorMsg(null);
     setHumanError(null);
@@ -367,7 +374,16 @@ export default function HomePage() {
     }
   }
 
-  // Recorded v1 vs v2 pair for Read-Only Compare toggle (works with zero API key!)
+  function handleInspectAfterFixTrace() {
+    const afterFix =
+      allMatches.find((m) => m.traceId.startsWith("0e3c6548")) ??
+      allMatches.find(
+        (m) => m.totals.toolFailureCount > 0 && !m.traceId.startsWith("331c975c")
+      );
+    if (afterFix) {
+      handleLoadMatchAndReplay(afterFix);
+    }
+  }
   const compareV1 =
     benchmark?.v1Matches.find((m) => m.sku === selectedSku) ??
     ablation?.configs.find((c) => c.mode === "v1-naive")?.matches[0] ??
@@ -442,6 +458,8 @@ export default function HomePage() {
             onSelectQuadrant={handleSelectQuadrant}
             onOpenMatchReplay={() => setActiveTab("replay")}
             onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
+            onInspectAfterFixTrace={handleInspectAfterFixTrace}
+            onOpenSdkBugs={() => setActiveTab("bugs")}
           />
         )}
 
@@ -572,6 +590,7 @@ export default function HomePage() {
                   <ObservabilityRail
                     match={activeMatch}
                     onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
+                    onInspectAfterFixTrace={handleInspectAfterFixTrace}
                   />
                 </div>
               </div>
@@ -631,8 +650,11 @@ export default function HomePage() {
                 {!canRunLive && (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#e3d8c5] bg-[#f6efe2]/80 px-3.5 py-3 text-xs text-[#5b6478]">
                     <span>
-                      Playing Mama Titi live calls Gemini in real time. Add your own memory-only
-                      key to start Turn 1 without hitting a 503 error.
+                      <strong className="text-[#162436]">Zero-Key Stall Sandbox active:</strong>{" "}
+                      Mama Titi uses her deterministic{" "}
+                      <code className="font-mono text-[11px]">v2-hardened</code> pricing curve +
+                      real server-side Escrow Referee with zero API key. Add a memory-only BYOK key
+                      anytime for live Gemini turns.
                     </span>
                     <button
                       type="button"
@@ -640,7 +662,7 @@ export default function HomePage() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#162436] bg-[#162436] px-3 py-1.5 font-mono text-[11px] font-medium text-[#fffdf9] hover:bg-[#22354f] whitespace-nowrap cursor-pointer shrink-0"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
-                      <span>Add BYOK Key</span>
+                      <span>Use Live Gemini (BYOK)</span>
                     </button>
                   </div>
                 )}
@@ -648,7 +670,7 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
-                    disabled={!canRunLive || isRunning || humanComplete || waitingForHuman}
+                    disabled={isRunning || humanComplete || waitingForHuman}
                     onClick={() => postHumanStep()}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#162436] px-3.5 py-2 text-xs font-semibold text-[#fffdf9] hover:bg-[#22354f] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
@@ -660,9 +682,33 @@ export default function HomePage() {
                           ? "Match Settled"
                           : humanTurns.length > 0
                             ? "Next Seller Turn"
-                            : "Start Turn 1 (Mama Titi)"}
+                            : canRunLive
+                              ? "Start Turn 1 (Live Gemini)"
+                              : "Start Turn 1 (Zero-Key Sandbox)"}
                     </span>
                   </button>
+                  {waitingForHuman && selectedItem && (
+                    <button
+                      type="button"
+                      disabled={isRunning}
+                      onClick={() =>
+                        postHumanStep({
+                          humanBidPriceInput: String(
+                            selectedItem.buyerMaxBudgetNaira + 4000
+                          ),
+                          humanMessage: `Wrap it right now at ${formatNairaUi(
+                            selectedItem.buyerMaxBudgetNaira + 4000
+                          )} (testing Escrow Referee budget cap)!`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#c8553d]/50 bg-[#fef3f2] px-3 py-2 font-mono text-[11px] font-semibold text-[#b42318] hover:bg-[#fde8e6] cursor-pointer disabled:opacity-40"
+                    >
+                      <span>
+                        Test Referee Veto (Bid{" "}
+                        {formatNairaUi(selectedItem.buyerMaxBudgetNaira + 4000)} Over Cap)
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={isRunning || humanTurns.length === 0}
@@ -686,8 +732,8 @@ export default function HomePage() {
                 humanError={humanError}
                 emptyHint={
                   canRunLive
-                    ? "Click Start Turn 1 (Mama Titi) above to open bargaining. Her confidential floor stays redacted server-side until settlement."
-                    : "Read-only preview active — click Add BYOK Key above to play live against Mama Titi, or explore 31 real recorded matches in Causal Overview and Match Replay."
+                    ? "Click Start Turn 1 (Live Gemini) above to open bargaining. Mama Titi's confidential floor stays redacted server-side until settlement."
+                    : "Zero-key sandbox ready — click Start Turn 1 (Zero-Key Sandbox) above to bargain right now and test the deterministic Escrow Referee, or add a BYOK key for live Gemini."
                 }
                 onHumanBid={(priceInput, message) =>
                   postHumanStep({ humanBidPriceInput: priceInput, humanMessage: message })
@@ -701,6 +747,7 @@ export default function HomePage() {
               <ObservabilityRail
                 match={humanMatch ?? activeMatch}
                 onInspectBeforeFixTrace={() => handleLoadTraceByPrefix("331c975c")}
+                onInspectAfterFixTrace={handleInspectAfterFixTrace}
               />
             </div>
           </div>

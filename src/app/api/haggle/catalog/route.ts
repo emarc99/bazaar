@@ -26,11 +26,22 @@ export async function GET() {
     ablation = null;
   }
 
+  let sdkBugTraces: unknown[] = [];
+  try {
+    const bugTracesPath = path.join(process.cwd(), "src", "data", "sdk-bug-traces.json");
+    const rawBugTraces = await readFile(bugTracesPath, "utf8");
+    const parsed = JSON.parse(rawBugTraces);
+    if (Array.isArray(parsed)) sdkBugTraces = parsed;
+  } catch {
+    sdkBugTraces = [];
+  }
+
   return NextResponse.json({
     items: BALOGUN_CATALOG.map(getPublicMarketItem),
     models: SUPPORTED_GEMINI_MODELS,
     serverKeyConfigured: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()),
     benchmark,
     ablation,
+    sdkBugTraces,
   });
 }

@@ -48,8 +48,17 @@ const lockedFacts = [
   "157",
   "BAZAAR-2",
   "15/15",
+  "20/20",
   "https://bazaar-roan-mu.vercel.app",
   "https://github.com/emarc99/bazaar",
+  "https://github.com/getsentry/sentry-javascript/issues/27864",
+  "0e3c65488d9840adbdb19539e6c720a5",
+  "a30f07dbd0394ae1ab5c08a0cea3ddb9",
+  "43,403",
+  "8,722",
+  "-79.9%",
+  "createBoundedSpanMap",
+  "recovered_tool_error_type",
   "extractSpanError",
 ];
 

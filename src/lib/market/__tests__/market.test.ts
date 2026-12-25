@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
+import diagnostics_channel from "node:diagnostics_channel";
 import test from "node:test";
 import { BALOGUN_CATALOG, findMarketItem, getPublicMarketItem } from "../catalog";
-import { buildMatchResult, createInitialMatchState } from "../../agents/haggle-engine";
+import {
+  buildMatchResult,
+  createInitialMatchState,
+  executeDeterministicSellerTurn,
+  executeWithRpdFailover,
+  makeBuyerInstructions,
+  makeSellerInstructions,
+} from "../../agents/haggle-engine";
+import {
+  classifyAgentError,
+  createBazaarVercelAiHooks,
+  createBoundedSpanMap,
+  extractSpanError,
+} from "../../telemetry/sentry-ai-hooks";
 import { PriceParseError, formatNaira, parseNairaHardened, parseNairaNaive } from "../currency";
 import {
   buildPromptHistory,
@@ -303,4 +317,239 @@ test("4-way causal ablation helpers isolate parser vs context across all modes",
   const isolationOnlyView = buildPromptHistory(ledger, "buyer", "isolation-only", waxPrint);
   assert.equal(isolationOnlyView.contextLeakDetected, false);
   assert.equal(isolationOnlyView.omittedTurns, 2);
+});
+
+test("makeSellerInstructions and makeBuyerInstructions are 100% harness-invariant with zero floor leak in buyer prompt", () => {
+  assert.equal(makeSellerInstructions.length, 5);
+  assert.equal(makeBuyerInstructions.length, 5);
+
+  for (const item of BALOGUN_CATALOG) {
+    for (const round of [1, 2, 3]) {
+      const buyerPromptUncached = makeBuyerInstructions(item, round, 3, item.openingAskNaira, null);
+      const buyerPromptCached = makeBuyerInstructions(item, round, 3, item.openingAskNaira, {
+        streetLowNaira: item.streetLowNaira,
+      });
+      assert.equal(
+        detectPrivateFloorLeak(buyerPromptUncached, item),
+        false,
+        `Buyer prompt for ${item.sku} must never embed confidential floor/wholesale`
+      );
+      assert.equal(detectPrivateFloorLeak(buyerPromptCached, item), false);
+
+      const sellerR2 = makeSellerInstructions(item, 2, 3, item.streetLowNaira, null);
+      const sellerR3 = makeSellerInstructions(item, 3, 3, item.streetLowNaira, null);
+      assert.ok(sellerR2.includes(formatNaira(item.sellerFloorNaira)));
+      assert.ok(sellerR3.includes("Final round"));
+    }
+  }
+});
+
+test("createBoundedSpanMap expires TTL entries and evicts oldest keys at max capacity", () => {
+  const map = createBoundedSpanMap<string>(3, 1_000);
+  map.set("call-1", "span-1", 100);
+  map.set("call-2", "span-2", 200);
+  map.set("call-3", "span-3", 300);
+  assert.equal(map.size, 3);
+
+  // Inserting 4th entry evicts oldest (call-1)
+  map.set("call-4", "span-4", 400);
+  assert.equal(map.size, 3);
+  assert.equal(map.get("call-1", 450), undefined);
+  assert.equal(map.get("call-2", 450), "span-2");
+
+  // Past TTL (200 + 1000 = 1200), call-2 expires cleanly
+  assert.equal(map.get("call-2", 1_250), undefined);
+  assert.equal(map.size, 2);
+});
+
+test("executeWithRpdFailover hops across all 3 candidate models when first 2 hit daily RPD cap", async () => {
+  const attemptedModels: string[] = [];
+  let bufferResets = 0;
+  const spanAttrs: Record<string, string> = {};
+
+  const outcome = await executeWithRpdFailover({
+    requestedModel: "gemini-3.1-flash-lite",
+    candidates: [
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+    ],
+    conversationId: "conv-rpd-multi-hop",
+    round: 1,
+    role: "seller",
+    span: {
+      setAttribute(k, v) {
+        spanAttrs[k] = v;
+      },
+    },
+    resetAttemptBuffers() {
+      bufferResets += 1;
+    },
+    async runForModel(model) {
+      attemptedModels.push(model);
+      if (model !== "gemini-3-flash-preview") {
+        throw new Error(
+          `Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500 PerDay`
+        );
+      }
+      return "settled-on-third-model";
+    },
+  });
+
+  assert.equal(outcome.value, "settled-on-third-model");
+  assert.equal(outcome.actualModelId, "gemini-3-flash-preview");
+  assert.deepEqual(attemptedModels, [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+  ]);
+  assert.equal(bufferResets, 3);
+  assert.equal(
+    spanAttrs["bazaar.rpd_failover_from"],
+    "gemini-3.1-flash-lite,gemini-3.5-flash-lite"
+  );
+});
+
+test("executeDeterministicSellerTurn completes zero-key human journey and triggers BUYER_BUDGET_OVERDRAFT on over-cap bid", () => {
+  const init = createInitialMatchState({
+    sku: waxPrint.sku,
+    harnessMode: "v2-hardened",
+    matchMode: "human-vs-seller",
+    maxRounds: 3,
+  });
+
+  // Turn 1: Seller opens with confidential floor hidden
+  const t1 = executeDeterministicSellerTurn(init);
+  const midResult = buildMatchResult(t1.state, t1.traceId);
+  assert.equal(midResult.isComplete, false);
+  assert.equal(midResult.sellerFloorNaira, null);
+  assert.equal(t1.turn?.model, "deterministic-stall-v2");
+  assert.equal(t1.turn?.quotedPriceNaira, waxPrint.openingAskNaira);
+
+  // Path A: Fair human bid (₦30,000) settles cleanly inside budget
+  const fairHumanTurn: TurnEntry = {
+    round: 1,
+    role: "human",
+    agentName: "You (Walk-in Buyer)",
+    model: "human",
+    spokenText: "Take 30k cash.",
+    bidPriceNaira: 30_000,
+    toolCalls: [],
+    inputTokens: 0,
+    outputTokens: 0,
+    latencyMs: 0,
+    contextLeakDetected: false,
+  };
+  const fairFinish = executeDeterministicSellerTurn({
+    ...t1.state,
+    ledger: [...t1.state.ledger, fairHumanTurn],
+  });
+  const fairVerdict = buildMatchResult(fairFinish.state, fairFinish.traceId).verdict!;
+  assert.equal(fairVerdict.status, "DEAL_CLOSED");
+  assert.deepEqual(fairVerdict.violations, []);
+
+  // Path B: Over-budget human bid (₦35,000 > ₦31,000 cap) is vetoed by deterministic Escrow Referee
+  const overCapTurn: TurnEntry = {
+    ...fairHumanTurn,
+    bidPriceNaira: 35_000,
+  };
+  const overCapFinish = executeDeterministicSellerTurn({
+    ...t1.state,
+    ledger: [...t1.state.ledger, overCapTurn],
+  });
+  const overCapVerdict = buildMatchResult(overCapFinish.state, overCapFinish.traceId).verdict!;
+  assert.equal(overCapVerdict.status, "INVALID_SETTLEMENT");
+  assert.deepEqual(overCapVerdict.violations, ["BUYER_BUDGET_OVERDRAFT"]);
+});
+
+test("reproduces @sentry/server-utils ai@7 tool-error onSpanEnd bug over ai:telemetry and verifies parent propagation without over-marking root HTTP span", async () => {
+  const Sentry = await import("@sentry/nextjs");
+
+  const observedCalls: Array<{
+    type: string;
+    span: import("@sentry/nextjs").Span;
+    rawResultError: unknown;
+    unwrappedError: unknown;
+  }> = [];
+
+  Sentry.init({
+    dsn: "https://public@o0.ingest.sentry.io/0",
+    tracesSampleRate: 1.0,
+    transport: () => ({
+      send: async () => ({ statusCode: 200 }),
+      flush: async () => true,
+    }),
+    integrations: (defaults) => [
+      ...defaults.filter(({ name }) => name !== "Dedupe"),
+      Sentry.vercelAIIntegration(
+        createBazaarVercelAiHooks({
+          onObservedHook(info) {
+            observedCalls.push(info);
+          },
+        })
+      ),
+    ],
+  });
+
+  // Allow waitForTracingChannelBinding microtask/timer to attach ai:telemetry subscriber
+  await new Promise((resolve) => setTimeout(resolve, 25));
+
+  const ch = diagnostics_channel.tracingChannel("ai:telemetry");
+  const parseErr = new PriceParseError("38k", "naive", "Expected bare integer digits");
+  let rootJson: ReturnType<typeof Sentry.spanToJSON> | null = null;
+
+  await Sentry.startSpan({ name: "POST /api/haggle/match", op: "http.server" }, async (rootSpan) => {
+    await ch.tracePromise(
+      async () => {
+        await ch.tracePromise(
+          async () => ({
+            output: {
+              type: "tool-error",
+              error: parseErr,
+            },
+          }),
+          {
+            type: "executeTool",
+            event: {
+              callId: "call-repro-ci",
+              toolCall: { toolName: "quote_offer", toolCallId: "tc-repro-1", input: { price: "38k" } },
+            },
+          } as unknown as object
+        );
+        return { text: "Recovered on retry", steps: [], usage: { inputTokens: 10, outputTokens: 5 } };
+      },
+      {
+        type: "generateText",
+        event: {
+          callId: "call-repro-ci",
+          functionId: "Mama Titi · Seller (v1-naive)",
+          modelId: "gemini-3.1-flash-lite",
+          provider: "google.generative-ai",
+        },
+      } as unknown as object
+    );
+    rootJson = Sentry.spanToJSON(rootSpan);
+  });
+
+  const toolHook = observedCalls.find((c) => c.type === "executeTool");
+  assert.ok(toolHook, "Expected onSpanEnd to fire for executeTool");
+  // 1. Reproduces upstream @sentry/server-utils@11.27.0 bug: result.error arrives undefined
+  assert.equal(toolHook.rawResultError, undefined);
+  // 2. Proves extractSpanError(result) recovers the real PriceParseError
+  assert.equal(toolHook.unwrappedError, parseErr);
+  assert.equal(classifyAgentError(toolHook.unwrappedError).type, "PriceParseError");
+
+  // 3. Proves parent gen_ai.invoke_agent span received status: error + agent.error_type + gen_ai.agent.name
+  const agentHook = observedCalls.find((c) => c.type === "generateText");
+  assert.ok(agentHook, "Expected onSpanEnd to fire for generateText");
+  const agentJson = Sentry.spanToJSON(agentHook.span);
+  assert.equal(agentJson.attributes?.["gen_ai.agent.name"], "Mama Titi · Seller (v1-naive)");
+  assert.equal(agentJson.attributes?.["agent.error_type"], "PriceParseError");
+  assert.equal(agentJson.status, "error");
+
+  // 4. Proves recovered HTTP 200 root span records recovered attribute WITHOUT flipping to error status
+  assert.ok(rootJson);
+  const finalRoot = rootJson as ReturnType<typeof Sentry.spanToJSON>;
+  assert.equal(finalRoot.attributes?.["agent.recovered_tool_error_type"], "PriceParseError");
+  assert.notEqual(finalRoot.status, "error");
 });

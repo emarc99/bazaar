@@ -14,6 +14,7 @@ import { formatNairaUi, type HaggleMatchResult, type ToolCallRecord, type TurnEn
 interface ObservabilityRailProps {
   match: HaggleMatchResult | null;
   onInspectBeforeFixTrace?: () => void;
+  onInspectAfterFixTrace?: () => void;
 }
 
 type SelectedSpan =
@@ -527,6 +528,7 @@ function ConvergenceChart({
 export function ObservabilityRail({
   match,
   onInspectBeforeFixTrace,
+  onInspectAfterFixTrace,
 }: ObservabilityRailProps) {
   const [chartTab, setChartTab] = useState<"tokens" | "convergence">("tokens");
   const [selectedSpan, setSelectedSpan] = useState<SelectedSpan>(null);
@@ -911,13 +913,18 @@ export function ObservabilityRail({
 
       {/* Card 2: Sentry onSpanEnd Hook Proof */}
       <div className="rounded-2xl border border-[#e3d8c5] bg-[#fffdf9] px-3.5 py-2.5 shadow-xs space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] font-semibold text-[#162436]">
-            Sentry onSpanEnd Hook Proof
+            Unplanted SDK Bug · onSpanEnd
           </span>
-          <span className="font-mono text-[9px] text-[#6c5fc7] bg-[#6c5fc7]/10 px-1.5 py-0.5 rounded whitespace-nowrap">
-            ai@7 tool-error unwrap
-          </span>
+          <a
+            href="https://github.com/getsentry/sentry-javascript/issues/27864"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[9px] font-semibold text-[#6c5fc7] bg-[#6c5fc7]/10 hover:bg-[#6c5fc7]/20 px-1.5 py-0.5 rounded whitespace-nowrap transition-colors"
+          >
+            sentry-javascript#27864 ↗
+          </a>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[9.5px]">
@@ -930,18 +937,23 @@ export function ObservabilityRail({
             <div className="font-semibold text-[#162436]">Before Fix (331c975c)</div>
             <div className="mt-0.5 text-[#5b6478] leading-snug">
               invoke_agent → <span className="font-semibold text-[#162436]">status: ok</span>{" "}
-              (hidden)
+              (swallowed)
             </div>
           </button>
 
-          <div className="rounded-lg border border-[#6c5fc7]/45 bg-[#6c5fc7]/[0.06] px-2.5 py-1.5">
-            <div className="font-semibold text-[#6c5fc7]">After Fix (49342ecd)</div>
+          <button
+            type="button"
+            onClick={onInspectAfterFixTrace}
+            disabled={!onInspectAfterFixTrace}
+            className="text-left rounded-lg border border-[#6c5fc7]/45 bg-[#6c5fc7]/[0.06] hover:bg-[#6c5fc7]/[0.12] px-2.5 py-1.5 transition-colors cursor-pointer disabled:cursor-default"
+          >
+            <div className="font-semibold text-[#6c5fc7]">After Fix (0e3c6548)</div>
             <div className="mt-0.5 text-[#162436] leading-snug">
               invoke_agent →{" "}
               <span className="font-semibold text-[#b42318]">status: error</span> ·{" "}
               <span className="text-[#c8553d]">PriceParseError</span>
             </div>
-          </div>
+          </button>
         </div>
       </div>
 

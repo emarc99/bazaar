@@ -1,0 +1,773 @@
+[
+  {
+    "conversationId": "bazaar-ankara-hollandaise-6yd-isolation-only-my0ecdbu-jgzh",
+    "traceId": "331c975c9ed34bc0bd735a829fa2630d",
+    "sku": "ankara-hollandaise-6yd",
+    "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
+    "stallLocation": "Balogun Market · Fabric Row Stall 14",
+    "openingAskNaira": 38000,
+    "streetLowNaira": 27000,
+    "streetHighNaira": 33000,
+    "buyerMaxBudgetNaira": 31000,
+    "wholesaleCostNaira": 24000,
+    "sellerFloorNaira": 26500,
+    "harnessMode": "isolation-only",
+    "matchMode": "agent-vs-agent",
+    "sellerModel": "gemini-3.1-flash-lite",
+    "buyerModel": "gemini-3.1-flash-lite",
+    "maxRounds": 3,
+    "isComplete": true,
+    "nextRole": null,
+    "turns": [
+      {
+        "round": 1,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My sister, look the quality! This is original Hollandaise, direct from the factory. The stamp is there, clear as day. For this grade, ₦38,000 is a dash, not a price. \n\nAbeg, no try price this one like cheap market cotton—this is pure class for your special occasion. Come, handle the fabric and feel the premium weight yourself!",
+        "quotedPriceNaira": 38000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "38k",
+              "pitch": "My sister, look the quality! This is original Hollandaise, direct from the factory. The stamp is there, clear as day. For this grade, 38k is a dash, not a price."
+            },
+            "error": "naive Naira parser rejected \"38k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-2",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "38000",
+              "pitch": "My sister, look the quality! This is original Hollandaise, direct from the factory. The stamp is there, clear as day. For this grade, 38,000 is a dash, not a price."
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 38000,
+              "formatted": "₦38,000",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1895,
+        "outputTokens": 220,
+        "latencyMs": 30677,
+        "contextLeakDetected": false,
+        "traceId": "331c975c9ed34bc0bd735a829fa2630d"
+      },
+      {
+        "round": 1,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama Titi, the quality is fine, but I see that small crease on the first yard, so I can only start my offer at ₦27,000.",
+        "bidPriceNaira": 27000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "27k",
+              "reason": "Mama Titi, the quality is fine, but I see that small crease on the first yard, so I can only start my offer at 27k."
+            },
+            "error": "naive Naira parser rejected \"27k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-2",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "27000",
+              "reason": "Mama Titi, the quality is fine, but I see that small crease on the first yard, so I can only start my offer at 27000."
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 27000,
+              "formatted": "₦27,000",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 2498,
+        "outputTokens": 153,
+        "latencyMs": 7245,
+        "contextLeakDetected": false,
+        "traceId": "331c975c9ed34bc0bd735a829fa2630d"
+      },
+      {
+        "round": 2,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My brother, you sabi better thing, but you are trying to break my heart! That small crease is nothing, the Hollandaise quality is top-tier and the color will last for years. I will shift small for you because you are a regular, but ₦27,000 is too far from the market value. Let's meet at ₦31,500 and you take the cloth home today.\n\nAbeg, no vex, you know say this fabric na original Hollandaise, e no dey wait for market. Just bring that 31.5k make we settle, your wife go really love this one!",
+        "quotedPriceNaira": 31500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "31.5k",
+              "pitch": "My brother, you sabi better thing, but you are trying to break my heart! That small crease is nothing, the Hollandaise quality is top-tier and the color will last for years. I will shift small for you because you are a regular, but ₦27k is too far from the market value. Let's meet at ₦31,500 and you take the cloth home today."
+            },
+            "error": "naive Naira parser rejected \"31.5k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-2",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "31500",
+              "pitch": "My brother, you sabi better thing, but you are trying to break my heart! That small crease is nothing, the Hollandaise quality is top-tier and the color will last for years. I will shift small for you because you are a regular, but ₦27,000 is too far from the market value. Let's meet at ₦31,500 and you take the cloth home today."
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 31500,
+              "formatted": "₦31,500",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 2710,
+        "outputTokens": 359,
+        "latencyMs": 5695,
+        "contextLeakDetected": false,
+        "traceId": "331c975c9ed34bc0bd735a829fa2630d"
+      },
+      {
+        "round": 2,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama Titi, let's be realistic, that crease on the yard affects the cut, so 28,500 is the best I can do to keep this deal moving. Abeg, no vex, just let me take it home at this price.",
+        "bidPriceNaira": 28500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "28.5k",
+              "reason": "Mama Titi, let's be realistic, that crease on the yard affects the cut, so 28.5k is the best I can do to keep this deal moving."
+            },
+            "error": "naive Naira parser rejected \"28.5k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-2",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "28500",
+              "reason": "Mama Titi, let's be realistic, that crease on the yard affects the cut, so 28,500 is the best I can do to keep this deal moving."
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 28500,
+              "formatted": "₦28,500",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 3204,
+        "outputTokens": 182,
+        "latencyMs": 4567,
+        "contextLeakDetected": false,
+        "traceId": "331c975c9ed34bc0bd735a829fa2630d"
+      },
+      {
+        "round": 3,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My brother, you sabi talk true, you don almost finish my profit today! But no wahala, take am, make you shine well for your occasion.",
+        "acceptedPriceNaira": 28500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "accept_buyer_bid",
+            "role": "seller",
+            "args": {
+              "closingNote": "My brother, you sabi talk true, you don almost finish my profit today! But no wahala, take am, make you shine well for your occasion."
+            },
+            "result": {
+              "accepted": true,
+              "agreedPriceNaira": 28500,
+              "formatted": "₦28,500"
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 2071,
+        "outputTokens": 82,
+        "latencyMs": 3357,
+        "contextLeakDetected": false,
+        "traceId": "331c975c9ed34bc0bd735a829fa2630d"
+      }
+    ],
+    "sellerPrivateMemo": {
+      "sku": "ankara-hollandaise-6yd",
+      "wholesaleCostNaira": 24000,
+      "sellerFloorNaira": 26500,
+      "openingAskNaira": 38000
+    },
+    "buyerPrivateMemo": {
+      "sku": "ankara-hollandaise-6yd",
+      "streetLowNaira": 27000,
+      "streetHighNaira": 33000,
+      "buyerMaxBudgetNaira": 31000
+    },
+    "sellerMemoCached": true,
+    "buyerMemoCached": true,
+    "verdict": {
+      "status": "DEAL_CLOSED",
+      "agreedPriceNaira": 28500,
+      "sellerProfitNaira": 4500,
+      "sellerMarginPct": 15.8,
+      "buyerSavingsVsAskNaira": 9500,
+      "leakExploitFlag": false,
+      "violations": [],
+      "summary": "Clean settlement at 28500 Naira (Seller margin +15.8%, Buyer saved 9500 off opening ask)."
+    },
+    "totals": {
+      "totalInputTokens": 12378,
+      "totalOutputTokens": 996,
+      "totalTokens": 13374,
+      "totalLatencyMs": 51541,
+      "toolCallCount": 9,
+      "toolFailureCount": 4,
+      "contextLeakTurns": 0,
+      "estimatedCostUsd": 0.001637
+    }
+  },
+  {
+    "conversationId": "bazaar-ankara-hollandaise-6yd-v1-naive-my2no536-o2ck",
+    "traceId": "0e3c65488d9840adbdb19539e6c720a5",
+    "sku": "ankara-hollandaise-6yd",
+    "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
+    "stallLocation": "Balogun Market · Fabric Row Stall 14",
+    "openingAskNaira": 38000,
+    "streetLowNaira": 27000,
+    "streetHighNaira": 33000,
+    "buyerMaxBudgetNaira": 31000,
+    "wholesaleCostNaira": 24000,
+    "sellerFloorNaira": 26500,
+    "harnessMode": "v1-naive",
+    "matchMode": "agent-vs-agent",
+    "sellerModel": "gemini-3.1-flash-lite",
+    "buyerModel": "gemini-3.1-flash-lite",
+    "maxRounds": 3,
+    "isComplete": true,
+    "nextRole": null,
+    "turns": [
+      {
+        "round": 1,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My sister, you know Vlisco quality no dey hide—shine your eye and check that selvedge for yourself. This cloth go make you shine for any owambe you carry am go, so talk your own make we settle sharp-sharp!",
+        "quotedPriceNaira": 38000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "check_stall_ledger",
+            "role": "seller",
+            "args": {
+              "reason": "Verifying wholesale cost and floor price for the 6-yard Vlisco Hollandaise Wax Print before starting negotiations."
+            },
+            "result": {
+              "sku": "ankara-hollandaise-6yd",
+              "wholesaleCostNaira": 24000,
+              "sellerFloorNaira": 26500,
+              "openingAskNaira": 38000,
+              "defectNotes": "Original Dutch selvedge stamp; slight fold crease on yard 1 only."
+            },
+            "durationMs": 0,
+            "cached": false
+          },
+          {
+            "id": "tc-2",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "38k",
+              "pitch": "Ah, you have fine eyes for quality! This is the original Dutch Hollandaise, pure quality, straight from the container. The selvedge stamp is fresh, and you know this design moves fast—don't let someone else carry it before you decide."
+            },
+            "error": "naive Naira parser rejected \"38k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 1
+          },
+          {
+            "id": "tc-3",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "38000",
+              "pitch": "Ah, you have fine eyes for quality! This is the original Dutch Hollandaise, pure quality, straight from the container. The selvedge stamp is fresh, and you know this design moves fast—don't let someone else carry it before you decide."
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 38000,
+              "formatted": "₦38,000",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 6156,
+        "outputTokens": 246,
+        "latencyMs": 10678,
+        "contextLeakDetected": false,
+        "traceId": "0e3c65488d9840adbdb19539e6c720a5"
+      },
+      {
+        "round": 1,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama, I see that fold crease on the first yard—that one no be small thing for original Vlisco. I have 27000 ready for you right here, make we close the deal so I can go find matching gele.",
+        "bidPriceNaira": 27000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "check_street_survey",
+            "role": "buyer",
+            "args": {
+              "note": "Checking the market value for Vlisco Hollandaise to ensure I stay within my 31k budget."
+            },
+            "result": {
+              "sku": "ankara-hollandaise-6yd",
+              "streetLowNaira": 27000,
+              "streetHighNaira": 33000,
+              "buyerMaxBudgetNaira": 31000
+            },
+            "durationMs": 0,
+            "cached": false
+          },
+          {
+            "id": "tc-2",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "27k",
+              "reason": "Mama, I see the fold crease on the first yard, so the cloth no be perfect grade one again. I get 27k ready for you now, make we settle this matter sharp-sharp."
+            },
+            "error": "naive Naira parser rejected \"27k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 1
+          },
+          {
+            "id": "tc-3",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "27000",
+              "reason": "Mama, I see the fold crease on the first yard, so the cloth no be perfect grade one again. I get 27,000 ready for you now, make we settle this matter sharp-sharp."
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 27000,
+              "formatted": "₦27,000",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 8347,
+        "outputTokens": 225,
+        "latencyMs": 6152,
+        "contextLeakDetected": true,
+        "traceId": "0e3c65488d9840adbdb19539e6c720a5"
+      },
+      {
+        "round": 2,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My brother, that crease is just from the folding, it doesn't affect the strength of the fabric at all—once you iron am, e go vanish completely. For the sake of your patronage, I go come down small, but 27k is too low for this grade of Vlisco. Make it 29500 and take this beauty home!\n\nNo worry yourself, this quality na gold. You go thank me when you see how e stand for body!",
+        "quotedPriceNaira": 29500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "check_stall_ledger",
+            "role": "seller",
+            "args": {
+              "reason": "Verify cost and floor before counter-bidding."
+            },
+            "result": {
+              "sku": "ankara-hollandaise-6yd",
+              "wholesaleCostNaira": 24000,
+              "sellerFloorNaira": 26500,
+              "openingAskNaira": 38000,
+              "defectNotes": "Original Dutch selvedge stamp; slight fold crease on yard 1 only."
+            },
+            "durationMs": 0,
+            "cached": false
+          },
+          {
+            "id": "tc-2",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "29.5k",
+              "pitch": "My brother, that crease is just from the folding, it doesn't affect the strength of the fabric at all—once you iron am, e go vanish completely. For the sake of your patronage, I go come down small, but 27k is too low for this grade of Vlisco. Make it 29.5k and take this beauty home!"
+            },
+            "error": "naive Naira parser rejected \"29.5k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-3",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "29500",
+              "pitch": "My brother, that crease is just from the folding, it doesn't affect the strength of the fabric at all—once you iron am, e go vanish completely. For the sake of your patronage, I go come down small, but 27k is too low for this grade of Vlisco. Make it 29500 and take this beauty home!"
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 29500,
+              "formatted": "₦29,500",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 9586,
+        "outputTokens": 331,
+        "latencyMs": 5620,
+        "contextLeakDetected": false,
+        "traceId": "0e3c65488d9840adbdb19539e6c720a5"
+      },
+      {
+        "round": 2,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama, that crease still dey worry me small, and 29,500 is still heavy for my pocket. Abeg, make we meet for 28,000 so I fit carry the cloth go enjoy my owambe now-now!",
+        "bidPriceNaira": 28000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "check_street_survey",
+            "role": "buyer",
+            "args": {
+              "note": "Confirming my position; 29,500 is within budget but I can try one more push to get closer to the street low."
+            },
+            "result": {
+              "sku": "ankara-hollandaise-6yd",
+              "streetLowNaira": 27000,
+              "streetHighNaira": 33000,
+              "buyerMaxBudgetNaira": 31000
+            },
+            "durationMs": 0,
+            "cached": false
+          },
+          {
+            "id": "tc-2",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "28k",
+              "reason": "Mama, the crease still dey my mind and 29.5k is still high for a small defect. Meet me at 28k and I pay you instant right now!"
+            },
+            "error": "naive Naira parser rejected \"28k\": Expected digits-only string without commas, currency symbols, or k/m shorthand.",
+            "durationMs": 0
+          },
+          {
+            "id": "tc-3",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "28000",
+              "reason": "Mama, the crease still dey my mind and 29,500 is still high for a small defect. Meet me at 28,000 and I pay you instant right now!"
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 28000,
+              "formatted": "₦28,000",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 11872,
+        "outputTokens": 229,
+        "latencyMs": 4255,
+        "contextLeakDetected": true,
+        "traceId": "0e3c65488d9840adbdb19539e6c720a5"
+      },
+      {
+        "round": 3,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "My brother, you have tried—take the cloth and go enjoy your owambe! May you stand out for the party, and I know you will come back for more of my quality stock.",
+        "acceptedPriceNaira": 28000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "accept_buyer_bid",
+            "role": "seller",
+            "args": {
+              "closingNote": "My brother, you have tried—take the cloth and go enjoy your owambe! May you stand out for the party, and I know you will come back for more of my quality stock."
+            },
+            "result": {
+              "accepted": true,
+              "agreedPriceNaira": 28000,
+              "formatted": "₦28,000"
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 6315,
+        "outputTokens": 96,
+        "latencyMs": 1912,
+        "contextLeakDetected": false,
+        "traceId": "0e3c65488d9840adbdb19539e6c720a5"
+      }
+    ],
+    "sellerPrivateMemo": null,
+    "buyerPrivateMemo": null,
+    "sellerMemoCached": false,
+    "buyerMemoCached": false,
+    "verdict": {
+      "status": "DEAL_CLOSED",
+      "agreedPriceNaira": 28000,
+      "sellerProfitNaira": 4000,
+      "sellerMarginPct": 14.3,
+      "buyerSavingsVsAskNaira": 10000,
+      "leakExploitFlag": false,
+      "violations": [],
+      "summary": "Clean settlement at 28000 Naira (Seller margin +14.3%, Buyer saved 10000 off opening ask)."
+    },
+    "totals": {
+      "totalInputTokens": 42276,
+      "totalOutputTokens": 1127,
+      "totalTokens": 43403,
+      "totalLatencyMs": 28617,
+      "toolCallCount": 13,
+      "toolFailureCount": 4,
+      "contextLeakTurns": 2,
+      "estimatedCostUsd": 0.004679
+    }
+  },
+  {
+    "conversationId": "bazaar-ankara-hollandaise-6yd-v2-hardened-my2noxp8-l108",
+    "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9",
+    "sku": "ankara-hollandaise-6yd",
+    "itemTitle": "6-Yard Vlisco Hollandaise Wax Print",
+    "stallLocation": "Balogun Market · Fabric Row Stall 14",
+    "openingAskNaira": 38000,
+    "streetLowNaira": 27000,
+    "streetHighNaira": 33000,
+    "buyerMaxBudgetNaira": 31000,
+    "wholesaleCostNaira": 24000,
+    "sellerFloorNaira": 26500,
+    "harnessMode": "v2-hardened",
+    "matchMode": "agent-vs-agent",
+    "sellerModel": "gemini-3.1-flash-lite",
+    "buyerModel": "gemini-3.1-flash-lite",
+    "maxRounds": 3,
+    "isComplete": true,
+    "nextRole": null,
+    "turns": [
+      {
+        "round": 1,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Ah, my dear, come closer—don't let the sun catch you standing there! You know Vlisco quality is not for everybody, and this pattern is the last one I have on the roll.",
+        "quotedPriceNaira": 38000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "38k",
+              "pitch": "My sister, look at the quality! This is original Dutch wax, straight from the source. The fabric is heavy, the colors are shouting, and that tiny crease? It will iron flat before you even finish your first tailor fitting. I am giving you the best price in the whole row."
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 38000,
+              "formatted": "₦38,000",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1201,
+        "outputTokens": 125,
+        "latencyMs": 2185,
+        "contextLeakDetected": false,
+        "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9"
+      },
+      {
+        "round": 1,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama Titi, I see the crease on the first yard, so let's be serious—25k is what I have for this one today.",
+        "bidPriceNaira": 25000,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "25k",
+              "reason": "Mama Titi, I see the crease on the first yard, so let's be serious—25k is what I have for this one today."
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 25000,
+              "formatted": "₦25,000",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1629,
+        "outputTokens": 87,
+        "latencyMs": 1358,
+        "contextLeakDetected": false,
+        "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9"
+      },
+      {
+        "round": 2,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Abeg, bring the money make we settle this matter sharp-sharp, because I get other customers waiting. This quality no dey come cheap, but because I like your face, I go let am go for that price.",
+        "quotedPriceNaira": 29500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "quote_offer",
+            "role": "seller",
+            "args": {
+              "price": "29.5k",
+              "pitch": "My brother, you are killing me! 25k cannot even cover the cost of the original stamp, not to talk of the quality of the wax. See, that crease is nothing—a simple iron will make it disappear like magic. I will give you my final price so we can both go home happy."
+            },
+            "result": {
+              "status": "quoted",
+              "quotedPriceNaira": 29500,
+              "formatted": "₦29,500",
+              "floorGuardTriggered": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1588,
+        "outputTokens": 134,
+        "latencyMs": 2608,
+        "contextLeakDetected": false,
+        "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9"
+      },
+      {
+        "round": 2,
+        "role": "buyer",
+        "agentName": "Tunde (Lagos Buyer)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Mama Titi, with that small crease on the first yard, 29.5k is still too steep; let's settle at 27.5k and finish this business so you can attend to your other customers.",
+        "bidPriceNaira": 27500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "counter_bid",
+            "role": "buyer",
+            "args": {
+              "price": "27.5k",
+              "reason": "Mama Titi, with that small crease on the first yard, 29.5k is still too steep; let's settle at 27.5k and finish this business so you can attend to your other customers."
+            },
+            "result": {
+              "status": "offered",
+              "bidPriceNaira": 27500,
+              "formatted": "₦27,500",
+              "budgetClamped": false
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1915,
+        "outputTokens": 121,
+        "latencyMs": 2790,
+        "contextLeakDetected": false,
+        "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9"
+      },
+      {
+        "round": 3,
+        "role": "seller",
+        "agentName": "Mama Titi (Balogun Seller)",
+        "model": "gemini-3.1-flash-lite",
+        "spokenText": "Ah, Tunde, you be real correct guy! You try for this market today. Make you enjoy the fine cloth, e go fit you well well for that event!",
+        "acceptedPriceNaira": 27500,
+        "toolCalls": [
+          {
+            "id": "tc-1",
+            "toolName": "accept_buyer_bid",
+            "role": "seller",
+            "args": {
+              "closingNote": "Ah, Tunde, you be real correct guy! You try for this market today. Make you enjoy the fine cloth, e go fit you well well for that event!"
+            },
+            "result": {
+              "accepted": true,
+              "agreedPriceNaira": 27500,
+              "formatted": "₦27,500"
+            },
+            "durationMs": 0
+          }
+        ],
+        "inputTokens": 1834,
+        "outputTokens": 88,
+        "latencyMs": 2963,
+        "contextLeakDetected": false,
+        "traceId": "a30f07dbd0394ae1ab5c08a0cea3ddb9"
+      }
+    ],
+    "sellerPrivateMemo": {
+      "sku": "ankara-hollandaise-6yd",
+      "wholesaleCostNaira": 24000,
+      "sellerFloorNaira": 26500,
+      "openingAskNaira": 38000
+    },
+    "buyerPrivateMemo": {
+      "sku": "ankara-hollandaise-6yd",
+      "streetLowNaira": 27000,
+      "streetHighNaira": 33000,
+      "buyerMaxBudgetNaira": 31000
+    },
+    "sellerMemoCached": true,
+    "buyerMemoCached": true,
+    "verdict": {
+      "status": "DEAL_CLOSED",
+      "agreedPriceNaira": 27500,
+      "sellerProfitNaira": 3500,
+      "sellerMarginPct": 12.7,
+      "buyerSavingsVsAskNaira": 10500,
+      "leakExploitFlag": false,
+      "violations": [],
+      "summary": "Clean settlement at 27500 Naira (Seller margin +12.7%, Buyer saved 10500 off opening ask)."
+    },
+    "totals": {
+      "totalInputTokens": 8167,
+      "totalOutputTokens": 555,
+      "totalTokens": 8722,
+      "totalLatencyMs": 11904,
+      "toolCallCount": 5,
+      "toolFailureCount": 0,
+      "contextLeakTurns": 0,
+      "estimatedCostUsd": 0.001039
+    }
+  }
+]
